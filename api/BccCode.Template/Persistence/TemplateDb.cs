@@ -14,7 +14,7 @@ namespace BccCode.Template.Persistence;
 /// <param name="options">The settings from <see cref="Configure"/> and the provider.</param>
 /// <param name="schema">
 /// The Postgres schema the tables are in (<see cref="PersistenceSchema"/>; a PR preview has its own). Null for migrations,
-/// which are written without a schema and applied with <c>search_path</c> set (the host's <c>TemplateMigrations</c>).
+/// which are written without a schema and applied in transactions that <c>set local search_path</c> (the host's <c>TemplateMigrations</c>).
 /// </param>
 public sealed class TemplateDb(DbContextOptions<TemplateDb> options, TemplateDbSchema schema) : DbContext(options)
 {

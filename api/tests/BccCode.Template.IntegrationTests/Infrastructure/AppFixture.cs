@@ -30,6 +30,9 @@ public sealed class AppFixture(PostgresFixture postgres) : IAsyncLifetime
 
     public string ConnectionString { get; private set; } = null!;
 
+    /// <summary>The Postgres container's address on Docker's bridge network (<see cref="PostgresFixture.BridgeIpAddress"/>).</summary>
+    public string PostgresBridgeIpAddress => postgres.BridgeIpAddress;
+
     /// <summary>A new <see cref="TemplateDb"/> on the host's database and schema. Dispose it.</summary>
     public TemplateDb NewDb()
     {

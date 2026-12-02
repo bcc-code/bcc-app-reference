@@ -29,6 +29,12 @@ public sealed class PostgresFixture : IAsyncLifetime
     /// <summary>A connection string to the server's default database, for creating and dropping databases.</summary>
     public string AdminConnectionString => _container.GetConnectionString();
 
+    /// <summary>
+    /// The container's address on Docker's bridge network, where another container (PgBouncer in <c>MigrationsBehindPgBouncerTests</c>)
+    /// reaches the server on port 5432. The host's published port is not reliably reachable from a container on Linux runners.
+    /// </summary>
+    public string BridgeIpAddress => _container.IpAddress;
+
     public async ValueTask InitializeAsync()
     {
         await _container.StartAsync();

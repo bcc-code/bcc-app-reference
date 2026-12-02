@@ -1,7 +1,9 @@
+using System.Data.Common;
 using BccCode.Template.Api.Auth;
 using BccCode.Template.Api.DataProtection;
 using BccCode.Template.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Npgsql;
 
 namespace BccCode.Template.Api.Configuration;
@@ -62,8 +64,11 @@ public static class EntityFrameworkConfiguration
 
 /// <summary>
 /// Applies (<c>jasper db-apply</c>) or checks (<c>jasper db-assert</c>) the EF Core migrations, before the JasperFx command does the
-/// same for Wolverine's tables. Migrations are written without a schema; they run on a connection whose <c>search_path</c> is the
-/// configured schema, so a PR preview gets its tables in its own schema.
+/// same for Wolverine's tables. Migrations are written without a schema; each runs in a transaction that starts with
+/// <c>set local search_path</c> to the configured schema (<see cref="SearchPathInterceptor"/>), and the history table names that
+/// schema, so a PR preview gets its tables in its own schema. The connection itself carries no <c>search_path</c>: the shared
+/// platform database sits behind PgBouncer in transaction mode, which rejects it as a startup parameter
+/// (<c>08P01 unsupported startup parameter: search_path</c>) and keeps no session state between transactions.
 /// </summary>
 public static partial class TemplateMigrations
 {
@@ -77,12 +82,12 @@ public static partial class TemplateMigrations
             app.Configuration.GetConnectionString(EntityFrameworkConfiguration.ConnectionName)
             ?? throw new InvalidOperationException($"ConnectionStrings:{EntityFrameworkConfiguration.ConnectionName} is not configured."))
         {
-            // Not from the app's pool: search_path is set for this connection only.
+            // Not from the app's pool.
             Pooling = false,
-            SearchPath = schema,
         };
         var options = TemplateDb.Configure(new DbContextOptionsBuilder<TemplateDb>())
-            .UseNpgsql(connectionString.ConnectionString, npgsql => npgsql.MigrationsHistoryTable(TemplateDb.MigrationsHistoryTable))
+            .UseNpgsql(connectionString.ConnectionString, npgsql => npgsql.MigrationsHistoryTable(TemplateDb.MigrationsHistoryTable, schema))
+            .AddInterceptors(new SearchPathInterceptor(schema))
             .Options;
         await using var db = new TemplateDb((DbContextOptions<TemplateDb>)options, TemplateDbSchema.ForMigrations);
 
@@ -100,6 +105,45 @@ public static partial class TemplateMigrations
         if (pending.Count == 0) return 0;
         LogPending(app.Logger, schema, string.Join(", ", pending));
         return 1;
+    }
+
+    /// <summary>
+    /// Sets <c>search_path</c> for the length of each transaction: <c>set_config(..., true)</c> is <c>set local</c>, which a
+    /// transaction-mode pooler supports, as the transaction stays on one server connection. Every migration runs in a transaction;
+    /// one that suppresses it (<c>suppressTransaction: true</c>, for example for <c>create index concurrently</c>) gets the server's
+    /// default path and must name the schema itself. The path goes in as a parameter (the quoted schema name), so no SQL is built from it.
+    /// </summary>
+    private sealed class SearchPathInterceptor(string schema) : DbTransactionInterceptor
+    {
+        private readonly string _path = new NpgsqlCommandBuilder().QuoteIdentifier(schema);
+
+        public override DbTransaction TransactionStarted(DbConnection connection, TransactionEndEventData eventData, DbTransaction result)
+        {
+            using var command = Command(connection, result);
+            command.ExecuteNonQuery();
+            return result;
+        }
+
+        public override async ValueTask<DbTransaction> TransactionStartedAsync(
+            DbConnection connection, TransactionEndEventData eventData, DbTransaction result, CancellationToken cancellationToken = default)
+        {
+            await using var command = Command(connection, result);
+            await command.ExecuteNonQueryAsync(cancellationToken);
+            return result;
+        }
+
+        private DbCommand Command(DbConnection connection, DbTransaction transaction)
+        {
+            var command = connection.CreateCommand();
+            command.Transaction = transaction;
+            // A literal, so Semgrep's SQL-injection rule sees no SQL built from a value.
+            command.CommandText = "select set_config('search_path', @path, true)";
+            var path = command.CreateParameter();
+            path.ParameterName = "path";
+            path.Value = _path;
+            command.Parameters.Add(path);
+            return command;
+        }
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "EF Core migrations applied to schema {Schema}")]
