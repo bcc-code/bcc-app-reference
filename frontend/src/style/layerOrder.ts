@@ -6,7 +6,7 @@ export const LAYER_ORDER = '@layer theme, base, components, library-utilities, p
  */
 export function assertLayerOrder(nonce: string | undefined, doc: Document = document): void {
   const style = doc.createElement('style')
-  style.dataset.templateLayerOrder = ''
+  style.dataset.layerOrder = ''
   if (nonce) style.setAttribute('nonce', nonce)
   style.textContent = LAYER_ORDER
   const putFirst = () => {

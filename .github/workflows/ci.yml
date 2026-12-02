@@ -107,7 +107,7 @@ jobs:
           has() { if [ "$workflows" = true ] || echo "$files" | grep -Eq "$1"; then echo true; else echo false; fi; }
           echo "backend=$(has '^(api/|Directory\.|global\.json|BccCode\.Template\.slnx|\.editorconfig|\.config/)')" >> "$GITHUB_OUTPUT"
           echo "frontend=$(has '^(frontend/|api/BccCode\.Template\.Api/BccCode\.Template\.Api\.json)')" >> "$GITHUB_OUTPUT"
-          echo "infra=$(has '^infra/')" >> "$GITHUB_OUTPUT"
+          echo "infra=$(has '^(infra/|scripts/init-app)')" >> "$GITHUB_OUTPUT"
           echo "architecture=$(has '^docs/architecture/')" >> "$GITHUB_OUTPUT"
 
   # Build, unit and architecture tests, then the contract checks. The contract checks are steps here and not a job of their
@@ -319,6 +319,12 @@ jobs:
       # The decide logic of preview.yml. Here because a change under .github/ runs this job.
       - name: Preview decide script
         run: bash .github/scripts/preview-decide.test.sh
+      # init-app.ps1 on a copy: it renames the app and keeps Terraform's template block and Postgres' template keywords.
+      # Here because a broken rename shows up first in Terraform. Delete the step with the scripts once the app is initialised.
+      - name: Init script
+        if: hashFiles('scripts/init-app.test.ps1') != ''
+        shell: pwsh
+        run: ./scripts/init-app.test.ps1
       # Same version as the platform's terraform.yml.
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
