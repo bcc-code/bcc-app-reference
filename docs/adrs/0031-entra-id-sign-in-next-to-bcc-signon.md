@@ -67,8 +67,8 @@ An app can turn on BCC Signon, Entra ID, or both. Signon apps that do not config
   Entra session ends at logout, on a revoke, or after the 8-hour sliding lifetime ([0020](0020-server-side-sessions-with-back-channel-logout.md),
   14.9). `/auth/backchannel-logout` stays for Signon.
 - **App registration by hand.** One single-tenant registration per environment, created by hand like the Signon client (the
-  platform's Terraform workflow has no Azure credentials). Terraform holds the tenant and client id per environment and reads
-  the secret `<app>-entra-client-secret` from Secret Manager, only where Entra is on. Steps are in the
+  platform's Terraform workflow has no Azure credentials). Terraform holds the tenant and client id per environment and writes
+  the secret `<app>-entra-client-secret` write-only from the GitHub environment secret `ENTRA_CLIENT_SECRET`, only where Entra is on. Steps are in the
   [first-deploy runbook](../runbooks/first-deploy.md).
 - **Locally and in tests.** The OIDC mock has a second client, `template-entra`, which issues Entra-shaped tokens for the same
   personas: a pairwise-looking `sub`, `oid`, `tid`, `name`, `amr`, and no `personUid` or role. Development and E2E run with both

@@ -1,3 +1,6 @@
+# One package. When this becomes a workspace with more packages (an app split into several frontends, a shared package), give
+# each package its own .npmrc with engine-strict=true and the same "engines" as package.json ({ node, npm: "disallow", pnpm }):
+# npm does not read a parent .npmrc, and the supply-chain check (supply-chain-security.yml) looks at every package.
 packages:
   - .
 pmOnFail: download

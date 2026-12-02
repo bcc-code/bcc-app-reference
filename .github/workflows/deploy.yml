@@ -2,8 +2,8 @@ name: Deploy
 run-name: Deploy - ${{ github.event.workflow_run.display_title || inputs.sha || 'head of main' }}
 
 # Build once, then promote the same image digest (standard 06.3). One run: build, apply Terraform, push the image to
-# sandbox, upload the assets, apply the schema, roll out by digest, smoke test; then, after approval of the `prod`
-# environment, the same image goes to prod. See ADR 0014.
+# sandbox, upload the assets, apply the schema, roll out by digest, smoke test; then the same image goes to prod, once
+# DEPLOY_PROD is on (see the deploy-prod job for why there is no approval step). See ADR 0014.
 on:
   # Runs when the CI workflow (ci.yml) has finished on main. The gate job only proceeds when it succeeded for a push, so
   # the exact commit has passed CI (standard 06.2): in full, or as the tree a pull request run tested (see `changes` in
@@ -27,8 +27,8 @@ permissions:
 # infra.yml, so Terraform and the deploy never run at the same time for sandbox (standard 06.10). A running job is not
 # cancelled, since a cancelled apply can leave the state locked. GitHub keeps only one pending job per group, so a job still
 # waiting is replaced by a newer one; it never started, so no lock is left behind. `deploy-prod` has its own group (deploy-prod,
-# the one infra.yml uses for prod): a prod approval that is still pending then does not block later sandbox deploys or
-# infra.yml runs for sandbox.
+# the one infra.yml uses for prod): a prod deploy that is still running or waiting then does not block later sandbox deploys
+# or infra.yml runs for sandbox.
 
 env:
   DOTNET_NOLOGO: true
@@ -181,9 +181,12 @@ jobs:
         otel_exporter_otlp_endpoint=${{ vars.OTEL_EXPORTER_OTLP_ENDPOINT_DEV }}
         ${{ vars.ALERT_EMAILS_SANDBOX && format('alert_emails={0}', vars.ALERT_EMAILS_SANDBOX) || '' }}
     secrets:
-      # By static name, not a computed one (zizmor: overprovisioned-secrets).
+      # By static name, not a computed one (zizmor: overprovisioned-secrets). The client secrets are secrets of the sandbox
+      # environment, which the called workflow's job runs in (infra/secrets.tf; empty where the provider is off).
       terraform-vars: |-
         otel_exporter_otlp_auth_key=${{ secrets.OTEL_EXPORTER_OTLP_AUTH_KEY_DEV }}
+        oidc_client_secret=${{ secrets.OIDC_CLIENT_SECRET }}
+        entra_client_secret=${{ secrets.ENTRA_CLIENT_SECRET }}
 
   deploy-sandbox:
     needs: [gate, build, terraform]
@@ -351,12 +354,22 @@ jobs:
             --output /dev/null --write-out '%{http_code}' "$url/api/me")
           test "$status" = 401
 
-  # Behind the required reviewers of the `prod` environment, which approve a known artifact: the build of this run, already
-  # rolled out and smoke tested in sandbox. Prod has its own project and registry, so the image is not pulled from sandbox:
-  # the same tarball goes to the prod registry, and the pushed digest must equal the sandbox digest. Prod infrastructure is
-  # applied by hand (infra.yml, environment prod) and must be current before a release that changes infra/ is promoted.
+  # Promotes a known artifact: the build of this run, already rolled out and smoke tested in sandbox. Prod has its own project
+  # and registry, so the image is not pulled from sandbox: the same tarball goes to the prod registry, and the pushed digest
+  # must equal the sandbox digest. Prod infrastructure is applied by hand (infra.yml, environment prod) and must be current
+  # before a release that changes infra/ is promoted.
+  #
+  # Off until the repository variable DEPLOY_PROD is 'true' (set it when prod is provisioned, first-deploy runbook). A skipped
+  # job does not create the `prod` environment; a job that ran before prod existed created it without a branch limit, and
+  # failed on fromJSON(vars.PROPS) of the empty environment ("Error reading JToken").
+  #
+  # Required reviewers on `prod` (standard 06.4) are not on the organization's GitHub plan for private repositories, so this
+  # job runs without an approval step (ADR 0032). Each app confirms that in an ADR (as bcc-core did) or switches to
+  # a manual promotion, moving this job into a workflow_dispatch workflow (as bcc-service-portal's promote-to-prod.yml).
+  # See docs/runbooks/first-deploy.md, step 1.
   deploy-prod:
     needs: [gate, build, deploy-sandbox]
+    if: vars.DEPLOY_PROD == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: prod

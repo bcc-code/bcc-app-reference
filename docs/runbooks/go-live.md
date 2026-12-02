@@ -6,8 +6,10 @@ pull request or ticket that releases it. The one-time steps for an environment a
 ## Platform
 
 - [ ] Prod project is provisioned through the landing zone (`provision-project.yml`, `use-shared-db: true`) and [first-deploy.md](first-deploy.md) is done for prod.
-- [ ] GitHub environment `prod` has required reviewers and deployment branches limited to `main`.
-- [ ] `main` is protected: pull requests only, `ci` required, one approving review, the `sast` job (Semgrep) is part of `ci` and fails on any finding.
+- [ ] GitHub environment `prod` has deployment branches limited to `main`, and `DEPLOY_PROD` is set (or the manual promotion workflow exists).
+- [ ] The way prod is promoted is decided and recorded in an ADR: automatic after sandbox, or a manual promotion. Required reviewers are not on the organization's plan for private repositories ([first-deploy](first-deploy.md), step 1).
+- [ ] `main` is protected by its ruleset ([repository settings](../development/repository-settings.md)): pull requests only, `ci` required, an approving review once two people work on the repository, the `sast` job (Semgrep) is part of `ci` and fails on any finding.
+- [ ] `.github/CODEOWNERS` names a real team or person, not `@OWNER/TODO-team`.
 - [ ] Secret scanning and push protection are on for the repository.
 - [ ] Gateway route is registered and live; Cloud Run ingress is the internal load balancer.
 - [ ] `public_hostname_by_environment` is set so the `/health` uptime check exists, and `APP_BASE_URL` is set in the `prod` environment (its ingress is internal, so the smoke test goes through the gateway).
@@ -26,7 +28,7 @@ pull request or ticket that releases it. The one-time steps for an environment a
 ## Secrets and identity
 
 - [ ] The BCC Signon client for prod is registered with the prod redirect and back-channel logout URLs (first-deploy, step 3).
-- [ ] The client secret value is in Secret Manager (added out of band), not in Terraform state or the repository.
+- [ ] The client secret is the environment secret `OIDC_CLIENT_SECRET` of `prod` (and `ENTRA_CLIENT_SECRET` where Entra is on), written to Secret Manager write-only, so not in Terraform state or the repository.
 - [ ] The database admin group contains the runtime account and `sa-gha-cicd`, and the schema step ran in prod (`db-apply`, then `REASSIGN OWNED`).
 - [ ] The Data Protection KMS key exists, and startup fails without its name outside Development.
 - [ ] The OIDC mock and test personas are not deployed to prod, and the seeder does not run there (`SeedingGate`).

@@ -108,7 +108,9 @@ resource "google_cloud_run_v2_service" "api" {
     google_project_service.services,
     google_project_iam_member.api_runtime,
     google_secret_manager_secret_iam_member.api_oidc_client_secret,
+    google_secret_manager_secret_version.oidc_client_secret,
     google_secret_manager_secret_iam_member.api_entra_client_secret,
+    google_secret_manager_secret_version.entra_client_secret,
     google_secret_manager_secret_iam_member.api_bootstrap_admins,
     google_secret_manager_secret_iam_member.api_otel_exporter_otlp_headers,
     google_secret_manager_secret_version.otel_exporter_otlp_headers,
@@ -165,7 +167,7 @@ resource "google_cloud_run_v2_service" "api" {
           name = "Oidc__ClientSecret"
           value_source {
             secret_key_ref {
-              secret  = data.google_secret_manager_secret.oidc_client_secret[0].secret_id
+              secret  = google_secret_manager_secret.oidc_client_secret[0].secret_id
               version = "latest"
             }
           }
@@ -178,7 +180,7 @@ resource "google_cloud_run_v2_service" "api" {
           name = "Entra__ClientSecret"
           value_source {
             secret_key_ref {
-              secret  = data.google_secret_manager_secret.entra_client_secret[0].secret_id
+              secret  = google_secret_manager_secret.entra_client_secret[0].secret_id
               version = "latest"
             }
           }

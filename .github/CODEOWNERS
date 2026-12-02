@@ -1,4 +1,6 @@
-# TODO: replace with the team that owns this application, for example @bcc-code/your-team.
-# Infrastructure and workflows deserve a second look from someone who knows them.
+# TODO: replace with the team that owns this application, for example @bcc-code/your-team, or a user for a one-person app.
+# @OWNER/TODO-team matches nobody, so until then no review is requested. Infrastructure and workflows deserve a second look
+# from someone who knows them. The ruleset on main does not require code-owner review while one developer works here
+# (docs/development/repository-settings.md).
 /.github/   @OWNER/TODO-team
 /infra/     @OWNER/TODO-team
