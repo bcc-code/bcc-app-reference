@@ -4,14 +4,20 @@ inputs:
   frontend:
     description: Install pnpm, Node and the frontend dependencies
     default: 'false'
+  dotnet-tools:
+    description: Restore the local .NET tools (dotnet-ef, aspire, cyclonedx). Off for jobs that run none of them; it costs 13-20 s.
+    default: 'true'
 runs:
   using: composite
   steps:
     - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         global-json-file: global.json
-    - shell: bash
-      run: dotnet tool restore || dotnet tool restore # dotnet/sdk#53783: the first restore can fail on a cold cache
+    # dotnet/sdk#53783 (open with SDK 11.0.100): on a fresh runner the first restore mixes up the tools' commands and fails,
+    # the second succeeds. Drop the retry once global.json is on an SDK with the fix.
+    - if: inputs.dotnet-tools == 'true'
+      shell: bash
+      run: dotnet tool restore || dotnet tool restore
     - if: inputs.frontend == 'true'
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       with:

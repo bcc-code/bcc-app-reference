@@ -173,8 +173,15 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The Testcontainers images, pulled while .NET restores and builds instead of when the first test starts. Only a warm-up:
+      # a tag that drifts from the tests is pulled again by Testcontainers.
+      - name: Pull the test images in the background
+        run: (docker pull -q postgres:18 & docker pull -q edoburu/pgbouncer:1.19.1-p1 & docker pull -q testcontainers/ryuk:0.14.0 & wait) > /dev/null 2>&1 &
       - uses: ./.github/actions/setup
-      - run: dotnet restore BccCode.Template.slnx
+        with:
+          dotnet-tools: 'false'
+      # The test project and its references only, not the AppHost and the E2E project.
+      - run: dotnet restore api/tests/BccCode.Template.IntegrationTests
       - run: dotnet test --project api/tests/BccCode.Template.IntegrationTests --long-running 120 --results-directory TestResults/integration --report-trx
       # Test results (TRX and logs) of a failed run.
       - if: failure()
@@ -194,9 +201,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The AppHost's Postgres image, pulled while the frontend and .NET build (see integration).
+      - name: Pull the test images in the background
+        run: docker pull -q postgres:18 > /dev/null 2>&1 &
       - uses: ./.github/actions/setup
         with:
           frontend: 'true'
+          dotnet-tools: 'false'
+      # The whole solution: the AppHost runs the API, the OIDC mock and the seeder by path, outside the test's references.
       - run: dotnet restore BccCode.Template.slnx
       - run: pnpm --dir frontend build
       - run: dotnet test --project api/tests/BccCode.Template.E2eTests --long-running 120
@@ -239,6 +251,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
+        with:
+          dotnet-tools: 'false'
       - run: dotnet run --project api/BccCode.Template.Api -c Release -- jasper codegen write
       - name: Stub frontend shell
         run: |
