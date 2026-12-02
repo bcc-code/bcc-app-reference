@@ -21,9 +21,10 @@ Other places: decisions in [adrs/](../adrs/README.md), operations in [runbooks/]
 
 - `ci.yml` (the CI workflow) runs on pull requests and on pushes to `main`. Its aggregate job `ci` is the one required check.
 - `deploy.yml` starts after a green CI run on `main`: build the image once, Terraform for sandbox through the platform workflow,
-  push, the schema step, rollout to sandbox, smoke test, then wait for approval on the GitHub environment `prod`, which pushes the
+  push, the schema step, rollout to sandbox, smoke test, then (once `DEPLOY_PROD` is `true`) the prod job, which pushes the
   same image tarball to the prod registry and checks that the digest equals sandbox's
-  ([ADR 0014](../adrs/0014-build-once-deploy-after-green-ci.md)).
+  ([ADR 0014](../adrs/0014-build-once-deploy-after-green-ci.md)). There is no approval step: see the
+  [first-deploy runbook](../runbooks/first-deploy.md), step 1.
 - `infra.yml` plans, applies or destroys `infra/` by hand from the Actions tab (the only way prod infrastructure is applied).
 - `preview.yml` creates a preview per PR with the `preview` label ([pr-previews.md](../pr-previews.md)).
 - `provision-project.yml` provisions a project through the landing zone. Bringing a new environment up:

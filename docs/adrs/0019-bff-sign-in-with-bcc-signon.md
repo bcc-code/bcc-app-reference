@@ -16,7 +16,7 @@ bcc-ateam runs without PAR, because its check of the sandbox discovery document 
 
 We will sign people in through the API with the OIDC authorization code flow, PKCE and PAR against BCC Signon.
 
-- One confidential client per environment. The secret comes from Secret Manager (`<app>-oidc-client-secret`, created by hand, see the [first-deploy runbook](../runbooks/first-deploy.md)); the authority and client id are plain configuration. Startup fails outside Development and Test when any of them is missing (14.5).
+- One confidential client per environment. The secret comes from Secret Manager (`<app>-oidc-client-secret`, written write-only by Terraform from the GitHub environment secret `OIDC_CLIENT_SECRET`, see the [first-deploy runbook](../runbooks/first-deploy.md)); the authority and client id are plain configuration. Startup fails outside Development and Test when any of them is missing (14.5).
 - Scopes `openid profile` only. Tokens are not saved (`SaveTokens = false`), no `offline_access`, no userinfo call, `MapInboundClaims = false`.
 - The session keeps only `sub`, `name`, `role`, `sid`, `iss`, `https://login.bcc.no/claims/personUid` and `template:mfa` (set by the app from `amr`, never taken from the token). **personUid is the key of all data**: notes belong to a personUid, and the actor of every change is recorded by it. A sign-in without it fails.
 - PAR is `UseIfAvailable`. If BCC Signon turns out not to support it in sandbox and prod, an application made from the template may switch it off and record that in an ADR that supersedes this one (as bcc-ateam did). If it supports it, switch to `Require`.

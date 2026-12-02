@@ -58,6 +58,9 @@ jobs:
         ${{ inputs.environment != 'dev' && vars[format('ALERT_EMAILS_{0}', inputs.environment == 'prod' && 'PROD' || 'SANDBOX')] && format('alert_emails={0}', vars[format('ALERT_EMAILS_{0}', inputs.environment == 'prod' && 'PROD' || 'SANDBOX')]) || '' }}
     secrets:
       # By static name, not a computed one (zizmor: overprovisioned-secrets). At most one term is non-empty, so prod never
-      # gets the dev key.
+      # gets the dev key. The client secrets are secrets of the chosen environment (infra/secrets.tf), so each environment
+      # gets its own; the preview-shared root (dev) takes none.
       terraform-vars: |-
         ${{ inputs.environment != 'dev' && format('otel_exporter_otlp_auth_key={0}{1}', inputs.environment == 'prod' && secrets.OTEL_EXPORTER_OTLP_AUTH_KEY_PROD || '', inputs.environment != 'prod' && secrets.OTEL_EXPORTER_OTLP_AUTH_KEY_DEV || '') || '' }}
+        ${{ inputs.environment != 'dev' && format('oidc_client_secret={0}', secrets.OIDC_CLIENT_SECRET) || '' }}
+        ${{ inputs.environment != 'dev' && format('entra_client_secret={0}', secrets.ENTRA_CLIENT_SECRET) || '' }}

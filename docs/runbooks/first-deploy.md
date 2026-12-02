@@ -1,6 +1,6 @@
 # First deploy of an environment
 
-The one-time steps to get an application made from the template running in a new environment (`sandbox` first, then `prod`). After this, every green push to `main` that changes something deployable (not only docs or tests) deploys by itself ([ADR 0014](../adrs/0014-build-once-deploy-after-green-ci.md)). The design is in [ADR 0013](../adrs/0013-cloud-run-behind-the-platform-gateway.md). `<app>` is the application's slug (`template` until `scripts/init-app.ps1` has run).
+The one-time steps to get an application made from the template running in a new environment (`sandbox` first, then `prod`). After this, every green push to `main` that changes something deployable (not only docs or tests) deploys by itself ([ADR 0014](../adrs/0014-build-once-deploy-after-green-ci.md)). The design is in [ADR 0013](../adrs/0013-cloud-run-behind-the-platform-gateway.md). Two names appear below. `<slug>` is the slug `scripts/init-app.ps1` was given (`vote`; `template` before it has run). `<app>` is Terraform's app name, `bcc-<slug>` (`app` in `infra/main.tf`, for example `bcc-vote`): resource names, secret ids and the gateway route file all use `<app>`, never the bare slug.
 
 ## Variables and secrets
 
@@ -11,12 +11,20 @@ The one-time steps to get an application made from the template running in a new
 | `PROPS`, `GCP_PROJECT_ID`, `GCP_REGION` and the state-backend variables `AZURE_*` | Environment variables of `sandbox`, `prod` and `dev` | The landing zone, in step 2. Do not edit them |
 | `APP_BASE_URL` | Environment variable of `sandbox` and `prod`: `https://<host>` of the gateway | By hand, in step 6, before the first deploy of the environment. Required for `sandbox` and `prod`: ingress is internal from the start, so the runner cannot reach the `run.app` URL, and the smoke test fails with an error when it is empty |
 | `ALERT_EMAILS_SANDBOX`, `ALERT_EMAILS_PROD` | Repository variables: a JSON list such as `["ops@example.org"]` | By hand. `alert_emails` is empty when unset, and prod refuses an empty list |
-
-No repository secret is needed.
+| `OIDC_CLIENT_SECRET` | Environment secret of `sandbox` and `prod`: the BCC Signon client secret of that environment | By hand, in step 3. The apply stops while it is empty and Signon is on |
+| `ENTRA_CLIENT_SECRET` | Environment secret of `sandbox` and `prod`, only where Entra is on | By hand, in step 3 |
+| `DEPLOY_PROD` | Repository variable: `true` turns on the `deploy-prod` job of `deploy.yml` | By hand, once prod is provisioned (see [Later](#later)). Until then the job is skipped |
 
 ## 1. GitHub environment
 
-In the repository settings, create the environment `sandbox`. The landing zone writes its variables into it, and the deploy job runs in it. For `prod`, also add required reviewers (standard 06.4) and limit the deployment branches to `main`: the workload identity binding trusts the environment name. The environments `dev` (previews) and `preview` (deployment records) are described in [repository settings](../development/repository-settings.md).
+In the repository settings, create the environments `sandbox` and `prod`. The landing zone writes their variables into them, and the deploy jobs run in them. Limit the deployment branches of both to `main`: the workload identity binding trusts the environment name. Create `prod` yourself, with that limit, rather than letting a workflow create it: GitHub creates a missing environment without protection when a job first names it. The environments `dev` (previews) and `preview` (deployment records) are described in [repository settings](../development/repository-settings.md).
+
+**No approval step for prod.** Standard 06.4 asks for required reviewers on `prod`. The organization's GitHub plan does not offer them for private repositories (the API answers "Please ensure the billing plan supports the required reviewers protection rule"), so `deploy-prod` cannot wait for an approval. The template deploys to prod automatically once `DEPLOY_PROD` is on ([0032](0032-prod-without-required-reviewers-and-reviews-for-one-developer.md)). Confirm or change that in an ADR of the app before go-live:
+
+- **Automatic** (bcc-core, its ADR 0034): keep `deploy-prod` in `deploy.yml`. Every green sandbox deploy goes on to prod; the pull request review and the sandbox smoke test are the gates.
+- **Manual promotion** (bcc-service-portal, `promote-to-prod.yml`): move the `deploy-prod` job into a `workflow_dispatch` workflow that takes the sandbox digest. Starting it is the approval.
+
+If the plan later offers required reviewers, add them to `prod`; `deploy.yml` needs no change for that.
 
 ## 2. Provision the project
 
@@ -43,21 +51,19 @@ The BCC Signon steps come first; the Entra steps follow under [Entra ID](#entra-
 | Scopes | `openid profile` (no `offline_access`) |
 | Claims | `https://login.bcc.no/claims/personUid` must be in the ID token |
 
-`<host>` is the gateway host name of the environment (for example `<app>.sandbox.bcc.no`). The authority is `https://login.sandbox.bcc.no` for sandbox and `https://login.bcc.no` for prod (already in `oidc_by_environment` in `infra/cloudrun_api.tf`). Ask the platform team whether the client supports PAR; the app uses it when it is available.
+`<host>` is the gateway host name of the environment (for example `<slug>.sandbox.bcc.no`). The authority is `https://login.sandbox.bcc.no` for sandbox and `https://login.bcc.no` for prod (already in `oidc_by_environment` in `infra/cloudrun_api.tf`). Ask the platform team whether the client supports PAR; the app uses it when it is available.
 
 **Client id.** The client id is not a secret. Replace `SET-OIDC-CLIENT-ID` for the environment in `oidc_by_environment` in `infra/cloudrun_api.tf` and merge. Until the placeholder is replaced the apply stops with a precondition message.
 
-**Client secret.** The value stays out of Terraform state and GitHub. Create the secret and its first version by hand, with a project role that may manage Secret Manager (the Secret Manager API is enabled by the first apply; if the command says it is not, enable it first with `gcloud services enable secretmanager.googleapis.com --project "$PROJECT"`). Take `PROJECT` from `GCP_PROJECT_ID` in the `sandbox` environment. `read -rs` keeps the value out of the shell history and the terminal:
+**Client secret.** Store it as the environment secret `OIDC_CLIENT_SECRET` of `sandbox` (of `prod` for prod): repository settings, Environments, the environment, Add environment secret. `deploy.yml` and `infra.yml` pass it to Terraform, which writes it to Secret Manager as `<app>-oidc-client-secret` (for example `bcc-vote-oidc-client-secret`) with the write-only `secret_data_wo` (`infra/secrets.tf`), so the value is not in Terraform state; only 28 bits of its SHA-256 are, to notice a change. The apply stops with a message while the secret is empty. `read -rs` keeps the value out of the shell history and the terminal:
 
 ```bash
-PROJECT=<GCP_PROJECT_ID of the sandbox environment>
-gcloud secrets create <app>-oidc-client-secret --project "$PROJECT" --replication-policy=automatic
 read -rs -p "Client secret: " OIDC_CLIENT_SECRET; echo
-printf '%s' "$OIDC_CLIENT_SECRET" | gcloud secrets versions add <app>-oidc-client-secret --project "$PROJECT" --data-file=-
+printf '%s' "$OIDC_CLIENT_SECRET" | gh secret set OIDC_CLIENT_SECRET --env sandbox --repo <owner>/<repo>
 unset OIDC_CLIENT_SECRET
 ```
 
-The secret id must stay `<app>-oidc-client-secret` (`infra/secrets.tf`). Terraform only reads it and grants the runtime account access to this one secret. To rotate: add a new version the same way, then roll out a new revision (the service reads `latest` at instance start).
+To rotate: rotate the secret in BCC Signon, update the environment secret, and run **Infrastructure** (`infra.yml`, `apply`) or a deploy. The new version is written before the old one is destroyed, and the next revision reads it (the service reads `latest` at instance start).
 
 ### Entra ID (optional)
 
@@ -76,21 +82,21 @@ Do this only for an environment whose users sign in with the BCC Microsoft tenan
 
 `<host>` is the gateway host name, as for Signon. Then:
 
-1. **Secret.** Create the secret the same way as the Signon one, with the id `<app>-entra-client-secret` (`infra/secrets.tf`):
+1. **Secret.** Store it the same way as the Signon one, as the environment secret `ENTRA_CLIENT_SECRET`; Terraform writes it to `<app>-entra-client-secret` (`infra/secrets.tf`):
 
    ```bash
-   gcloud secrets create <app>-entra-client-secret --project "$PROJECT" --replication-policy=automatic
    read -rs -p "Entra client secret: " ENTRA_CLIENT_SECRET; echo
-   printf '%s' "$ENTRA_CLIENT_SECRET" | gcloud secrets versions add <app>-entra-client-secret --project "$PROJECT" --data-file=-
+   printf '%s' "$ENTRA_CLIENT_SECRET" | gh secret set ENTRA_CLIENT_SECRET --env sandbox --repo <owner>/<repo>
    unset ENTRA_CLIENT_SECRET
    ```
 
 2. **Tenant and client id.** Neither is a secret. Enter the directory (tenant) id and the application (client) id for the environment in `entra_by_environment` in `infra/cloudrun_api.tf` (`{ tenant_id = "...", client_id = "..." }`) and merge. The app takes the authority `https://login.microsoftonline.com/<tenant>/v2.0` and refuses an ID token from another tenant.
 3. **Conditional Access.** Entra has no step-up in this app. Create a Conditional Access policy that requires multifactor authentication for this application. An administrator whose ID token has no `mfa` in `amr` gets no session and ends on the second-factor page, so without the policy no Entra administrator can sign in. Whether Entra always sends `amr` is not yet checked in a real tenant ([tech debt](../tech-debt/entra-amr-claim-not-verified-in-a-real-tenant.md)).
 4. **Never replace the registration.** The `sub` claim is different for every registration (pairwise), and the app keys an Entra person by it. A new registration gives every Entra person a new person id and so none of their data. Rotate the client secret instead.
-5. **First administrator.** Entra has no role the app reads. The first administrator is named in `Auth__BootstrapAdmins`, one string of `<provider>:<id>` entries separated by `,` or `;`: for Entra the person's **object id** (shown in the Entra admin centre under the user; the `sub` is only known after a sign-in), for BCC Signon the `personUid`. The ids belong to real people, so the value is not committed and not in Terraform: keep it in Secret Manager, created by hand like the client secrets:
+5. **First administrator.** Entra has no role the app reads. The first administrator is named in `Auth__BootstrapAdmins`, one string of `<provider>:<id>` entries separated by `,` or `;`: for Entra the person's **object id** (shown in the Entra admin centre under the user; the `sub` is only known after a sign-in), for BCC Signon the `personUid`. The ids belong to real people, so the value is not committed, not in Terraform and not in GitHub: keep it in Secret Manager, created by hand. Take `PROJECT` from `GCP_PROJECT_ID` in the environment:
 
    ```bash
+   PROJECT=<GCP_PROJECT_ID of the environment>
    gcloud secrets create <app>-bootstrap-admins --project "$PROJECT" --replication-policy=automatic
    read -rs -p "Bootstrap admins (entra:<object id>): " BOOTSTRAP_ADMINS; echo
    printf '%s' "$BOOTSTRAP_ADMINS" | gcloud secrets versions add <app>-bootstrap-admins --project "$PROJECT" --data-file=-
@@ -119,7 +125,7 @@ The bucket backend grants the load balancer's service agent read access (`grant_
 
 ## 5. Gateway route
 
-Only after step 4 has created both backends (standard 26.5): open a PR in `bcc-code/bcc-platform-gateway` that adds `routes/<app>.yaml`. Take the project id from `GCP_PROJECT_ID` in the `sandbox` environment.
+Only after step 4 has created both backends (standard 26.5): open a PR in `bcc-code/bcc-platform-gateway` that adds `routes/<app>.yaml`. The file name must be Terraform's app name with the `bcc-` prefix (`routes/bcc-vote.yaml`), not the bare slug: it is the `app` input of the gateway-backend modules, and the backends are `bs-<app>-api-<env>` and `bb-<app>-assets-<env>`. Take the project id from `GCP_PROJECT_ID` in the `sandbox` environment.
 
 ```yaml
 # routes/<app>.yaml
@@ -140,7 +146,7 @@ backends:
 hosts:
   - name: web
     hostnames:
-      sandbox: [<app>.sandbox.bcc.no]
+      sandbox: [<slug>.sandbox.bcc.no]
     # The API serves the SPA shell (index.html), /api and /health. Only the content-hashed bundles come from the bucket,
     # stored under assets/ at the path the SPA requests, so no rewrite.
     default_backend: api
@@ -149,7 +155,7 @@ hosts:
         backend: assets
 ```
 
-`sandbox.bcc.no` is a zone the sandbox gateway tier manages, so the DNS record and the certificate follow from the file; there is no manual DNS step. The platform team runs the gateway plan and apply. The certificate can take a while to become `ACTIVE`. Do not route `/internal/**` through the gateway.
+`sandbox.bcc.no` is a zone the sandbox gateway tier manages, so the DNS record and the certificate follow from the file: a host name in a managed zone needs no CNAME and no other manual DNS step. The platform team runs the gateway plan and apply. The certificate can take a while to become `ACTIVE`. Do not route `/internal/**` through the gateway.
 
 ## 6. Point the smoke test at the gateway and deploy
 
@@ -165,5 +171,5 @@ After the first successful deploy, run the manual checks in the messaging sectio
 
 ## Later
 
-- For prod: steps 1 to 8 with `prod`. Prod infrastructure is not applied by `deploy.yml`: run **Infrastructure** (`infra.yml`, environment `prod`, `apply`) first, and again whenever a release changes `infra/`. The precondition in `infra/cloudrun_api.tf` refuses public ingress there, so prod starts locked to the gateway and its route must exist before its smoke test can pass (set `APP_BASE_URL` first). Prod also needs `ALERT_EMAILS_PROD` and the checklist in [go-live.md](go-live.md). After the first `prod` approval, `deploy-prod` pushes the tarball that sandbox ran to the prod registry, stops if the digest differs, and tags a release.
+- For prod: steps 1 to 8 with `prod`, then set the repository variable `DEPLOY_PROD` to `true` so `deploy.yml` runs `deploy-prod` (or, with a manual promotion, run that workflow). Prod infrastructure is not applied by `deploy.yml`: run **Infrastructure** (`infra.yml`, environment `prod`, `apply`) first, and again whenever a release changes `infra/`. The precondition in `infra/cloudrun_api.tf` refuses public ingress there, so prod starts locked to the gateway and its route must exist before its smoke test can pass (set `APP_BASE_URL` first). Prod also needs `ALERT_EMAILS_PROD` and the checklist in [go-live.md](go-live.md). From then on `deploy-prod` pushes the tarball that sandbox ran to the prod registry, stops if the digest differs, and tags a release.
 - For previews: the landing zone's `dev` environment and `infra/preview-shared/`, see [pr-previews](../pr-previews.md).

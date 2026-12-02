@@ -50,5 +50,6 @@ Most of these ADRs are adapted from the BCC A-team application (bcc-ateam). The 
 | [0029](0029-timeprovider-as-the-clock.md) | TimeProvider as the clock | Proposed |
 | [0030](0030-fewer-ci-jobs-to-cut-billed-minutes.md) | Fewer CI jobs and no second run on main, to cut billed Actions minutes | Proposed |
 | [0031](0031-entra-id-sign-in-next-to-bcc-signon.md) | Microsoft Entra ID sign-in next to BCC Signon, with app-issued person ids and stored admin grants | Proposed |
+| [0032](0032-prod-without-required-reviewers-and-reviews-for-one-developer.md) | Prod without required reviewers, and no required review while one developer works on an app | Proposed |
 
 This list is kept by hand. When you add an ADR, add its row here.

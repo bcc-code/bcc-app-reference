@@ -29,3 +29,19 @@ variable "otel_exporter_otlp_auth_key" {
   sensitive   = true
   description = "Auth key of the BCC monitoring collector. Written to Secret Manager write-only, never into state."
 }
+
+# deploy.yml and infra.yml pass these from the environment secrets OIDC_CLIENT_SECRET and ENTRA_CLIENT_SECRET of the GitHub
+# environment. Empty where the provider is off; secrets.tf refuses an empty value where it is on.
+variable "oidc_client_secret" {
+  type        = string
+  sensitive   = true
+  default     = ""
+  description = "Client secret of the environment's BCC Signon client. Written to Secret Manager write-only, never into state."
+}
+
+variable "entra_client_secret" {
+  type        = string
+  sensitive   = true
+  default     = ""
+  description = "Client secret of the environment's Entra app registration. Written to Secret Manager write-only, never into state."
+}

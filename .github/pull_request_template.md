@@ -28,6 +28,7 @@
 ## Checklist
 
 - [ ] OpenAPI document and generated client are regenerated when the API changed
+- [ ] C4 diagrams are exported again (`docs/architecture/export.ps1`) when `workspace.dsl` changed, so `diagrams/source.sha256` matches
 - [ ] New endpoints have an explicit authorization policy (default deny) and an ownership check where data belongs to a user
 - [ ] No personal identifiers, message bodies or full URLs with query strings in logs
 - [ ] Out-of-scope findings are recorded in `docs/tech-debt/`, not fixed in this PR

@@ -28,7 +28,7 @@ The steps to bring a new environment up are in the [first-deploy runbook](../run
 |---|---|
 | Positive | Same platform pieces as other BCC apps; no long-lived keys; TLS, DNS and certificates come from the gateway. Scale to zero costs nothing when idle. |
 | Negative | Until ingress is switched, the `run.app` URL bypasses the gateway. Cold starts are visible in sandbox. Infrastructure changes depend on the platform's reusable workflows, and the platform's `terraform.yml` cannot be pinned to a SHA. |
-| Follow-up | The route PR in `bcc-platform-gateway` is a manual step per environment. Prod needs the `prod` GitHub environment with reviewers (standard 06.4). |
+| Follow-up | The route PR in `bcc-platform-gateway` is a manual step per environment. Prod needs the `prod` GitHub environment, limited to `main`; required reviewers are not on the plan ([0032](0032-prod-without-required-reviewers-and-reviews-for-one-developer.md)). |
 
 ## Alternatives considered
 

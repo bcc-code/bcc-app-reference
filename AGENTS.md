@@ -218,8 +218,10 @@ with IAM authentication, behind the platform gateway; only `/assets/*` comes fro
 - `deploy.yml` runs when `CI` succeeds on `main` and the commit changed something deployable (`api/` outside the tests and the
   AppHost, `frontend/` outside the tests, `infra/`, the build files), or manually: build the image once (artifacts, no cloud credentials), apply Terraform for
   sandbox, push, upload assets additively, apply the schema (`db-apply` from the pushed image through the Cloud SQL Auth Proxy, then
-  `REASSIGN OWNED`, then `db-assert`), roll out by digest, send traffic `--to-latest`, smoke test. After approval of the `prod` environment,
-  `deploy-prod` pushes the same tarball and stops if the digest differs (ADR 0014, 0016).
+  `REASSIGN OWNED`, then `db-assert`), roll out by digest, send traffic `--to-latest`, smoke test. Then, once the repository variable
+  `DEPLOY_PROD` is `true`, `deploy-prod` pushes the same tarball and stops if the digest differs (ADR 0014, 0016). It has no approval
+  step: required reviewers are not on the organization's plan for private repositories, so each app records in an ADR whether prod
+  deploys automatically or by a manual promotion ([ADR 0032](docs/adrs/0032-prod-without-required-reviewers-and-reviews-for-one-developer.md), [first-deploy](docs/runbooks/first-deploy.md), step 1).
 - Terraform is applied only by CI, through the platform's reusable workflow `terraform.yml@main` (the platform's identity federation trusts
   `refs/heads/main`, so it cannot be pinned to a SHA). `deploy.yml` applies sandbox; `infra.yml` runs plan/apply/destroy by hand and is the
   only way prod infrastructure is applied. Never apply from a laptop.

@@ -16,7 +16,7 @@ account `sa-gha-cicd`, the Terraform state and the shared Cloud SQL instance; th
 | `iam.tf` | runtime service account `sa-<app>-api-<env>` and who may act as it |
 | `cloudrun_api.tf` | Cloud Run service `<app>-api-<env>`, with the Cloud SQL Auth Proxy sidecar; per-environment scaling, ingress and sign-in client |
 | `kms.tf` | key ring `<app>-<env>` and the Data Protection key (90-day rotation, `prevent_destroy`), usable by the runtime account |
-| `secrets.tf` | reads the OIDC client secret (created by hand, no value in state), writes the monitoring collector's auth header write-only (no value in state), and grants the runtime account access to each |
+| `secrets.tf` | writes the Signon and Entra client secrets and the monitoring collector's auth header write-only (no value in state), reads the bootstrap admins secret (created by hand), and grants the runtime account access to each |
 | `pubsub.tf` | messages topic, push subscription to `/internal/pubsub/...`, dead-letter topic and inspect subscription, push service account |
 | `scheduler.tf` | scheduler service account and the durability pass job (every minute) |
 | `monitoring.tf` | `alert_emails`, email channels, alert policies, the uptime check and the log-based metrics, each alert linking a runbook |
@@ -96,11 +96,19 @@ must use `INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER` and at least one `alert_emails
   `PROPS`.
 - The database schema. `deploy.yml` applies it with the image's schema command before the rollout.
 
-The OIDC client secret `<app>-oidc-client-secret` (and `<app>-entra-client-secret` where Entra is on) is created by hand with its first version
-([first-deploy runbook](../docs/runbooks/first-deploy.md)); Terraform only reads it, so no secret value passes through state. The
-monitoring collector's key is the exception: nobody on the team can read the org secret, so Terraform writes
-`<app>-otel-exporter-otlp-headers` itself, write-only, and a rotated key gets a new version on the next apply. The database
-uses IAM authentication, so it has no password.
+Terraform writes the app's secrets write-only (`secret_data_wo`), so no secret value is in state: the OIDC client secret
+`<app>-oidc-client-secret` from the environment secret `OIDC_CLIENT_SECRET`, `<app>-entra-client-secret` from `ENTRA_CLIENT_SECRET`
+where Entra is on ([first-deploy runbook](../docs/runbooks/first-deploy.md), step 3), and the monitoring collector's key
+`<app>-otel-exporter-otlp-headers` from the org secret. A changed value gets a new version on the next apply. `<app>` is
+`bcc-<slug>` (`app` in `main.tf`), so the secret ids carry the `bcc-` prefix. The bootstrap admins secret names real people and
+is created by hand. The database uses IAM authentication, so it has no password.
+
+An app made from an older template created `<app>-oidc-client-secret` (and `<app>-entra-client-secret`) by hand, and Terraform
+only read it. With this version Terraform creates the secret, so the first apply answers 409 "already exists". Before that apply,
+add an `import` block for each existing secret in a change of its own (for example
+`import { to = google_secret_manager_secret.oidc_client_secret[0]` with
+`id = "projects/<project>/secrets/<app>-oidc-client-secret" }`), set the environment secret, apply, then remove the block. Do
+not run `terraform import` from a laptop (standard 03.4).
 
 ## Order for a new environment
 
