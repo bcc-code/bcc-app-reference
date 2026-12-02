@@ -29,15 +29,21 @@ public sealed class PostgresFixture : IAsyncLifetime
     /// <summary>A connection string to the server's default database, for creating and dropping databases.</summary>
     public string AdminConnectionString => _container.GetConnectionString();
 
+    /// <summary>
+    /// The container's address on Docker's bridge network, where another container (PgBouncer in <c>MigrationsBehindPgBouncerTests</c>)
+    /// reaches the server on port 5432. The host's published port is not reliably reachable from a container on Linux runners.
+    /// </summary>
+    public string BridgeIpAddress => _container.IpAddress;
+
     public async ValueTask InitializeAsync()
     {
         await _container.StartAsync();
 
         // Pooling is off for the template: Postgres refuses to clone a database that anything is still connected to, and a pooled
         // connection left idle by db-apply would be that.
-        var template = BuildConnectionString(TEMPLATE_DATABASE) + ";Pooling=false";
+        var migrated = BuildConnectionString(TEMPLATE_DATABASE) + ";Pooling=false";
         await ExecuteAdminAsync($"create database \"{TEMPLATE_DATABASE}\"");
-        (await SchemaCommands.RunAsync("db-apply", template)).Should().Be(0, "db-apply creates the schema every host needs");
+        (await SchemaCommands.RunAsync("db-apply", migrated)).Should().Be(0, "db-apply creates the schema every host needs");
         await ExecuteAdminAsync(
             $"select pg_terminate_backend(pid) from pg_stat_activity where datname = '{TEMPLATE_DATABASE}' and pid <> pg_backend_pid()");
         await ExecuteAdminAsync($"alter database \"{TEMPLATE_DATABASE}\" is_template true");

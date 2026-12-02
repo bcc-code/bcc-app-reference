@@ -16,6 +16,13 @@ EF Core migrations and Wolverine's envelope tables; `jasper db-assert` checks th
 Migrations are expand-only: the previous release must still run against the new schema, so a traffic rollback stays safe.
 Contract (drop or rename) in a later release.
 
+The shared platform database sits behind PgBouncer in transaction mode, which rejects `search_path` as a connection parameter and
+keeps no session state between transactions. So the schema step puts no `search_path` on its connection: each migration's
+transaction starts with `set local search_path` to the configured schema, and the history table is named with its schema
+(`TemplateMigrations` in `EntityFrameworkConfiguration.cs`; `MigrationsBehindPgBouncerTests` runs it through PgBouncer). A migration
+that runs without a transaction (`suppressTransaction: true`, as `create index concurrently` needs) gets the server's default path,
+so its SQL must name the schema itself.
+
 ## Add a migration
 
 ```bash
