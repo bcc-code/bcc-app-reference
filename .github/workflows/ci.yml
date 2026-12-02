@@ -176,7 +176,7 @@ jobs:
       # The Testcontainers images, pulled while .NET restores and builds instead of when the first test starts. Only a warm-up:
       # a tag that drifts from the tests is pulled again by Testcontainers.
       - name: Pull the test images in the background
-        run: (docker pull -q postgres:18 & docker pull -q testcontainers/ryuk:0.14.0 & wait) > /dev/null 2>&1 &
+        run: (docker pull -q postgres:18 & docker pull -q edoburu/pgbouncer:1.19.1-p1 & docker pull -q testcontainers/ryuk:0.14.0 & wait) > /dev/null 2>&1 &
       - uses: ./.github/actions/setup
         with:
           dotnet-tools: 'false'
