@@ -17,7 +17,7 @@ internal sealed class IndexHtml(string path)
 
     // The file only changes with a new image, so it is read once. A build without the placeholder would load no script
     // under the CSP, so it fails every request loudly instead.
-    private readonly Lazy<string> _template = new(() =>
+    private readonly Lazy<string> _shell = new(() =>
     {
         var html = File.ReadAllText(path);
         return html.Contains(NONCE_PLACEHOLDER, StringComparison.Ordinal)
@@ -32,6 +32,6 @@ internal sealed class IndexHtml(string path)
         response.ContentType = "text/html; charset=utf-8";
         response.Headers.CacheControl = NO_CACHE;
         response.Headers.ContentSecurityPolicy = ContentSecurityPolicy.ForShell(nonce);
-        return response.WriteAsync(_template.Value.Replace(NONCE_PLACEHOLDER, nonce, StringComparison.Ordinal), context.RequestAborted);
+        return response.WriteAsync(_shell.Value.Replace(NONCE_PLACEHOLDER, nonce, StringComparison.Ordinal), context.RequestAborted);
     }
 }

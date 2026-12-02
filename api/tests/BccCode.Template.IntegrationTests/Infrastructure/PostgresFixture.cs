@@ -41,9 +41,9 @@ public sealed class PostgresFixture : IAsyncLifetime
 
         // Pooling is off for the template: Postgres refuses to clone a database that anything is still connected to, and a pooled
         // connection left idle by db-apply would be that.
-        var template = BuildConnectionString(TEMPLATE_DATABASE) + ";Pooling=false";
+        var migrated = BuildConnectionString(TEMPLATE_DATABASE) + ";Pooling=false";
         await ExecuteAdminAsync($"create database \"{TEMPLATE_DATABASE}\"");
-        (await SchemaCommands.RunAsync("db-apply", template)).Should().Be(0, "db-apply creates the schema every host needs");
+        (await SchemaCommands.RunAsync("db-apply", migrated)).Should().Be(0, "db-apply creates the schema every host needs");
         await ExecuteAdminAsync(
             $"select pg_terminate_backend(pid) from pg_stat_activity where datname = '{TEMPLATE_DATABASE}' and pid <> pg_backend_pid()");
         await ExecuteAdminAsync($"alter database \"{TEMPLATE_DATABASE}\" is_template true");

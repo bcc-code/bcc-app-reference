@@ -15,15 +15,20 @@
       2. Renames files and folders with the same rules.
       3. Prints the next steps.
 
-    Not replaced: files and folders named like pull_request_template, the Vue tags <template> and </template>, lock files
-    (pnpm-lock.yaml, packages.lock.json: regenerate them), and anything under .git, node_modules, bin, obj, dist, .terraform.
+    Not replaced: the spellings in $protected below, which are keywords of other languages and not the app's name (the Vue tags
+    <template> and </template>, Terraform's Cloud Run template { } block and template[0] references, Postgres' is_template and
+    "create database ... template ...", files named like pull_request_template), lock files (pnpm-lock.yaml,
+    packages.lock.json: regenerate them), and anything under .git, node_modules, bin, obj, dist, .terraform.
+    scripts/init-app.test.ps1 runs this script on a copy and checks that those keywords survive; CI runs it.
     The word "Template" in prose is replaced too, so read the docs afterwards.
+    A slug is used as written in identifiers such as ConnectionStrings__<slug> and C# test names, so prefer one without hyphens.
 
 .PARAMETER Name
     PascalCase application name, for example Vote. Becomes BccCode.<Name>.* and replaces "Template".
 
 .PARAMETER Slug
-    Lower-case identifier for Cloud resources, hosts and file names. Defaults to the lower-cased Name.
+    Lower-case identifier for Cloud resources, hosts and file names. Defaults to the lower-cased Name. Terraform prefixes it
+    with "bcc-" (infra/main.tf: app = "bcc-<slug>"), so leave "bcc-" out: -Slug vote gives bcc-vote and bcc-vote-api-<env>.
 
 .PARAMETER PortBase
     The first port of the application's range for the sole local instance (standard 02.8): every port in the template's range
@@ -39,7 +44,7 @@
     ./scripts/init-app.ps1 -Name Vote -WhatIf
 
 .EXAMPLE
-    ./scripts/init-app.ps1 -Name Vote -Slug bcc-vote -PortBase 17000
+    ./scripts/init-app.ps1 -Name MemberPortal -Slug memberportal -PortBase 17000
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
@@ -61,6 +66,7 @@ $ErrorActionPreference = 'Stop'
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $scriptPath = (Resolve-Path $PSCommandPath).Path
+$testPath = Join-Path $PSScriptRoot 'init-app.test.ps1'
 
 # --- Guards ----------------------------------------------------------------------------------------------------------
 
@@ -105,7 +111,7 @@ function Get-TreeItems {
 }
 
 function Test-TextFile([string]$path) {
-    if ($path -eq $scriptPath) { return $false }
+    if ($path -eq $scriptPath -or $path -eq $testPath) { return $false }
     if ($lockFiles -contains [System.IO.Path]::GetFileName($path)) { return $false }
     $info = [System.IO.FileInfo]::new($path)
     if ($info.Length -gt 5MB) { return $false }
@@ -131,22 +137,35 @@ function Write-TextFile([string]$path, [string]$text, [bool]$bom) {
 
 # --- Text conversion ----------------------------------------------------------------------------------------------------
 
-# Spellings that contain "template" but must stay as they are.
-$protected = @('</template', '<template', 'pull_request_template', 'templatefile(', 'ISSUE_TEMPLATE', 'PULL_REQUEST_TEMPLATE')
+# Spellings that contain "template" but are not the app's name, so they must stay as they are. Each is a regular expression,
+# case-sensitive. Keywords of other languages belong here: renaming Terraform's Cloud Run `template { }` block broke every apply
+# in the first app made from the template. scripts/init-app.test.ps1 checks that each of these survives a run; add a case there
+# when you add one here.
+$protected = @(
+    '</?template\b'                            # Vue tags
+    'pull_request_template', 'ISSUE_TEMPLATE', 'PULL_REQUEST_TEMPLATE'
+    'templatefile\('                           # Terraform function
+    '(?m)(?<=^[ \t]*)template(?=[ \t]*\{)'     # Terraform block: google_cloud_run_v2_service { template { ... } }
+    '\btemplate(?=\[\d+\])'                    # Terraform reference into that block: template[0].containers[0].image
+    'is_template'                              # Postgres: alter database ... is_template true
+    '(?<=\\" )template(?= \\")'                # Postgres in a C# string: create database \"x\" template \"y\"
+    '(?<=\b[a-z]\w*\.)Template\b'              # a property such as the route endpoint's e.Template
+    '\btemplates\b', 'message template'        # prose about log message templates
+)
 
 # $narrow limits the replacement to the project's own names (BccCode.Template...). It is used for third-party reference
 # material such as .claude/skills, where the word "template" means something else.
 function Convert-Text([string]$text, [switch]$narrow) {
     if ([string]::IsNullOrEmpty($text)) { return $text }
-    $placeholders = @{}
-    $i = 0
+    # Each protected match is swapped for a numbered placeholder (control characters, which no text file contains), the names
+    # are replaced, then the placeholders are swapped back.
+    $placeholders = [System.Collections.Generic.List[string]]::new()
     foreach ($p in $protected) {
-        if ($text.Contains($p)) {
-            $key = "$([char]1)P$i$([char]1)"
-            $placeholders[$key] = $p
-            $text = $text.Replace($p, $key)
-            $i++
-        }
+        $text = [regex]::Replace($text, $p, {
+                param($m)
+                $placeholders.Add($m.Value)
+                "$([char]1)P$($placeholders.Count - 1)$([char]1)"
+            })
     }
     $text = $text.Replace('BccCode.Template', "BccCode.$Name")
     $text = $text.Replace('BccCode_Template', "BccCode_$Name")
@@ -156,7 +175,7 @@ function Convert-Text([string]$text, [switch]$narrow) {
         # Environment variables: TEMPLATE_APP_URL -> VOTE_APP_URL (a slug with hyphens becomes underscores).
         $text = $text.Replace('TEMPLATE', $Slug.ToUpperInvariant().Replace('-', '_'))
     }
-    foreach ($key in $placeholders.Keys) { $text = $text.Replace($key, $placeholders[$key]) }
+    for ($n = 0; $n -lt $placeholders.Count; $n++) { $text = $text.Replace("$([char]1)P$n$([char]1)", $placeholders[$n]) }
     return $text
 }
 
@@ -222,7 +241,12 @@ Next steps
                                      pnpm --dir frontend run lint ; pnpm --dir frontend run type-check ; pnpm --dir frontend run test
   5. Start it:                       aspire run
   6. Read the ADRs in docs/adrs and the data inventory in docs/data-protection: they still describe the template.
-  7. Fill in the placeholders marked TODO: infra/*.tfvars.example, .github/CODEOWNERS, docs/data-protection/data-inventory.md.
-  8. Delete scripts/init-app.ps1 when you are done with it.
+  7. Fill in the placeholders marked TODO: infra/*.tfvars.example, docs/data-protection/data-inventory.md, and
+     .github/CODEOWNERS (its @OWNER/TODO-team matches nobody, so no review is requested until you put a real team there).
+  8. Set up the GitHub repository (ruleset, environments): docs/development/repository-settings.md.
+  9. Deploy: docs/runbooks/first-deploy.md. Terraform's app name is bcc-${Slug}: the gateway route file is routes/bcc-$Slug.yaml,
+     the Cloud Run service bcc-$Slug-api-<env>, the Secret Manager secrets bcc-$Slug-*.
+ 10. Delete scripts/init-app.ps1 and scripts/init-app.test.ps1 when you are done with them, and their step in the infra job of
+     .github/workflows/ci.yml.
 "@
 Write-Host $nextSteps
