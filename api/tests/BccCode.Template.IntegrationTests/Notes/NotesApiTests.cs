@@ -292,7 +292,7 @@ internal sealed class RacingWriter(string connectionString) : SaveChangesInterce
             await connection.OpenAsync(cancellationToken);
             await using var command = new NpgsqlCommand(
                 """
-                update note set version = version + 1 where id = @id;
+                update notes.note set version = version + 1 where id = @id;
                 """,
                 connection);
             command.Parameters.AddWithValue("id", id);

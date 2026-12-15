@@ -3,12 +3,12 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace BccCode.Template.Notes;
 
-/// <summary>The table of <see cref="Note"/>. It lives with the feature; <c>TemplateDb</c> picks it up by scanning the assembly.</summary>
+/// <summary>The table of <see cref="Note"/>, in the module's schema. It lives with the module; <c>TemplateDb</c> picks it up by scanning the assembly.</summary>
 public sealed class NoteConfiguration : IEntityTypeConfiguration<Note>
 {
     public void Configure(EntityTypeBuilder<Note> builder)
     {
-        builder.ToTable("note");
+        builder.ToTable("note", NotesDb.Schema);
         builder.HasKey(n => n.Id);
         builder.Property(n => n.Id).ValueGeneratedNever();   // created in code (a version 7 uuid)
         builder.Property(n => n.Version).IsConcurrencyToken();   // a stale save fails and answers 409

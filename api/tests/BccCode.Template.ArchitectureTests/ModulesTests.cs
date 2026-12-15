@@ -1,5 +1,8 @@
 using System.Reflection;
+using BccCode.Template.Api.Configuration;
 using BccCode.Template.Notes;
+using BccCode.Template.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Wolverine.Persistence;
 
 namespace BccCode.Template.ArchitectureTests;
@@ -58,12 +61,32 @@ public sealed class ModulesTests
     }
 
     [Fact]
+    public void Every_table_is_in_its_modules_schema()
+    {
+        using var db = new DesignTimeTemplateDbFactory().CreateDbContext([]);
+        var tables = db.Model.GetEntityTypes().Select(e => (Type: e.ClrType, Schema: e.GetSchema())).ToList();
+
+        tables.Should().Contain((typeof(Note), NotesDb.Schema), "the sweep must find the tables");
+        tables.Where(t => t.Schema != SchemaOf(t.Type)).Select(t => $"{t.Type.Name} is in {t.Schema ?? "no schema"}, not {SchemaOf(t.Type)}")
+            .Should().BeEmpty("a module's tables are in its own schema, named in its Models/<Module>Db.cs, and the shared project's in security (ADR 0033)");
+        tables.Select(t => t.Schema).Distinct().Should().NotContain(PersistenceSchema.Default, "public is the base schema, for Wolverine's tables and the migration history");
+    }
+
+    [Fact]
     public void Every_module_says_which_modules_it_may_use()
     {
         Domains.Modules.Keys.Except(MAY_USE.Keys)
             .Should().BeEmpty("a new module is given the modules it may use in MAY_USE");
         MAY_USE.Keys.Except(Domains.Modules.Keys)
             .Should().BeEmpty("a removed module leaves MAY_USE");
+    }
+
+    /// <summary>The schema a module's <c>Models/&lt;Module&gt;Db.cs</c> names, or the host tables' for a type of the shared project.</summary>
+    private static string SchemaOf(Type type)
+    {
+        if (Domains.ModuleOf(type) is not { } module) return HostTables.Schema;
+        var db = type.Assembly.GetType($"{Domains.Root}{module}.{module}Db") ?? throw new InvalidOperationException($"{module} has no {module}Db");
+        return (string)db.GetField("Schema")!.GetValue(null)!;
     }
 
     /// <summary>The stored types a return type writes: the T of each storage action or unit of work in it, through tasks and tuples.</summary>

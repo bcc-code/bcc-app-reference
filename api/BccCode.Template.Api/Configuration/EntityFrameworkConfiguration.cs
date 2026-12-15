@@ -64,9 +64,10 @@ public static class EntityFrameworkConfiguration
 
 /// <summary>
 /// Applies (<c>jasper db-apply</c>) or checks (<c>jasper db-assert</c>) the EF Core migrations, before the JasperFx command does the
-/// same for Wolverine's tables. Migrations are written without a schema; each runs in a transaction that starts with
-/// <c>set local search_path</c> to the configured schema (<see cref="SearchPathInterceptor"/>), and the history table names that
-/// schema, so a PR preview gets its tables in its own schema. The connection itself carries no <c>search_path</c>: the shared
+/// same for Wolverine's tables. A migration names each module's schema (ADR 0033), which a PR preview puts under its base schema
+/// (<c>pr12_notes</c>, <see cref="ModuleSchemaMigrationsSqlGenerator"/>); the history table is in the base schema. Each migration
+/// runs in a transaction that starts with <c>set local search_path</c> to the base schema (<see cref="SearchPathInterceptor"/>), so
+/// the first migrations, written before the modules had schemas, create their tables there. The connection itself carries no <c>search_path</c>: the shared
 /// platform database sits behind PgBouncer in transaction mode, which rejects it as a startup parameter
 /// (<c>08P01 unsupported startup parameter: search_path</c>) and keeps no session state between transactions.
 /// </summary>
@@ -89,7 +90,8 @@ public static partial class TemplateMigrations
             .UseNpgsql(connectionString.ConnectionString, npgsql => npgsql.MigrationsHistoryTable(TemplateDb.MigrationsHistoryTable, schema))
             .AddInterceptors(new SearchPathInterceptor(schema))
             .Options;
-        await using var db = new TemplateDb((DbContextOptions<TemplateDb>)options, TemplateDbSchema.ForMigrations, new TemplateDbDomains(TemplateDomains.Assemblies));
+        // The base schema, so the migrations of a preview put the module schemas under it (ModuleSchemaMigrationsSqlGenerator).
+        await using var db = new TemplateDb((DbContextOptions<TemplateDb>)options, new TemplateDbSchema(schema, ForMigrations: true), new TemplateDbDomains(TemplateDomains.Assemblies));
 
         if (command == "db-apply")
         {

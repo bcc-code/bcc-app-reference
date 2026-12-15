@@ -1,6 +1,7 @@
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql;
 
 namespace BccCode.Template.Persistence;
@@ -13,15 +14,23 @@ namespace BccCode.Template.Persistence;
 /// </summary>
 /// <param name="options">The settings from <see cref="Configure"/> and the provider.</param>
 /// <param name="schema">
-/// The Postgres schema the tables are in (<see cref="PersistenceSchema"/>; a PR preview has its own). Null for migrations,
-/// which are written without a schema and applied in transactions that <c>set local search_path</c> (the host's <c>TemplateMigrations</c>).
+/// The base schema (<see cref="PersistenceSchema"/>): <c>public</c>, or a PR preview's <c>pr&lt;N&gt;</c>, which the module schemas
+/// are put under (<c>pr12_notes</c>). Null for the design-time model that migrations are written from, which keeps the modules'
+/// own schemas.
 /// </param>
 /// <param name="domains">The domain projects whose entity configurations make up the model.</param>
 public sealed class TemplateDb(DbContextOptions<TemplateDb> options, TemplateDbSchema schema, TemplateDbDomains domains) : DbContext(options)
 {
     public const string MigrationsHistoryTable = "__ef_migrations_history";
 
+    /// <summary>The base schema: <c>public</c>, a preview's <c>pr&lt;N&gt;</c>, or null at design time.</summary>
     public string? Schema { get; } = schema.Name;
+
+    /// <summary>The base schema the model puts the module schemas under, or null for a model that keeps them as they are.</summary>
+    private string? ModelSchema
+    {
+        get { return schema.ForMigrations ? null : schema.Name; }
+    }
 
     // The host's sign-in sessions and the Data Protection key ring: this project's own tables, which belong to no module.
     public DbSet<AuthSessionRow> AuthSessions => Set<AuthSessionRow>();
@@ -35,8 +44,8 @@ public sealed class TemplateDb(DbContextOptions<TemplateDb> options, TemplateDbS
     /// </summary>
     public async Task DeleteAllDataAsync(IReadOnlyCollection<Type>? keep = null, CancellationToken cancellationToken = default)
     {
-        var tables = Model.GetEntityTypes().Where(e => keep?.Contains(e.ClrType) != true).Select(e => e.GetTableName()!).Distinct()
-            .Select(table => Schema is null ? Quote(table) : $"{Quote(Schema)}.{Quote(table)}");
+        var tables = Model.GetEntityTypes().Where(e => keep?.Contains(e.ClrType) != true)
+            .Select(e => $"{Quote(e.GetSchema()!)}.{Quote(e.GetTableName()!)}").Distinct();
 #pragma warning disable EF1002 // Table names from the model, quoted.
         await Database.ExecuteSqlRawAsync($"truncate {string.Join(", ", tables)}", cancellationToken);
 #pragma warning restore EF1002
@@ -52,32 +61,42 @@ public sealed class TemplateDb(DbContextOptions<TemplateDb> options, TemplateDbS
     {
         return builder
             .UseSnakeCaseNamingConvention()
-            // One model per schema: the app's is qualified with its schema, the migrations' is not.
-            .ReplaceService<IModelCacheKeyFactory, SchemaModelCacheKeyFactory>();
+            // One model per base schema: a preview's module schemas are under its own.
+            .ReplaceService<IModelCacheKeyFactory, SchemaModelCacheKeyFactory>()
+            // The same for the migrations: they name the modules' own schemas.
+            .ReplaceService<IMigrationsSqlGenerator, ModuleSchemaMigrationsSqlGenerator>();
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        if (Schema is not null) modelBuilder.HasDefaultSchema(Schema);
-
-        // This project's own tables, then each module's.
+        // This project's own tables, then each module's, each in the schema its configuration names (ADR 0033).
         foreach (var assembly in domains.Assemblies.Prepend(typeof(TemplateDb).Assembly).Distinct())
             modelBuilder.ApplyConfigurationsFromAssembly(assembly);
+
+        if (ModelSchema is null) return;
+        foreach (var entity in modelBuilder.Model.GetEntityTypes())
+            entity.SetSchema(PersistenceSchema.Of(ModelSchema, entity.GetSchema()
+                ?? throw new InvalidOperationException($"{entity.ClrType.Name} names no schema: its configuration calls ToTable(name, <Module>Db.Schema).")));
     }
 
     private sealed class SchemaModelCacheKeyFactory : IModelCacheKeyFactory
     {
         public object Create(DbContext context, bool designTime)
         {
-            return (context.GetType(), (context as TemplateDb)?.Schema, designTime);
+            return (context.GetType(), (context as TemplateDb)?.ModelSchema, designTime);
         }
     }
 }
 
-/// <summary>The schema a <see cref="TemplateDb"/> maps its tables to; <see cref="ForMigrations"/> maps none.</summary>
-public sealed record TemplateDbSchema(string? Name)
+/// <summary>The base schema a <see cref="TemplateDb"/> puts the module schemas under; <see cref="ForDesignTime"/> leaves them as they are.</summary>
+/// <param name="Name">The base schema (<see cref="PersistenceSchema"/>).</param>
+/// <param name="ForMigrations">
+/// For the context that applies the migrations: its model keeps the module schemas as the migrations and their snapshot name
+/// them, or EF refuses to migrate, and <see cref="ModuleSchemaMigrationsSqlGenerator"/> puts them under <paramref name="Name"/>.
+/// </param>
+public sealed record TemplateDbSchema(string? Name, bool ForMigrations = false)
 {
-    public static readonly TemplateDbSchema ForMigrations = new((string?)null);
+    public static readonly TemplateDbSchema ForDesignTime = new((string?)null);
 }
 
 /// <summary>The domain projects whose entity configurations make up the model: <c>TemplateDomains.Assemblies</c>, registered once per host.</summary>

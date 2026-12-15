@@ -75,12 +75,12 @@ public class PersonIdentity
     }
 }
 
-/// <summary>The table of <see cref="PersonIdentity"/>. It lives with the feature; <c>TemplateDb</c> picks it up by scanning the assembly.</summary>
+/// <summary>The table of <see cref="PersonIdentity"/>, in the module's schema. <c>TemplateDb</c> picks it up by scanning the assembly.</summary>
 public sealed class PersonIdentityConfiguration : IEntityTypeConfiguration<PersonIdentity>
 {
     public void Configure(EntityTypeBuilder<PersonIdentity> builder)
     {
-        builder.ToTable("person_identities");
+        builder.ToTable("person_identities", AccessDb.Schema);
         builder.HasKey(i => new { i.Provider, i.Subject });
         builder.Property(i => i.Provider).HasMaxLength(30);
         builder.Property(i => i.Subject).HasMaxLength(512);

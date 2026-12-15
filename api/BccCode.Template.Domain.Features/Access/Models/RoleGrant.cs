@@ -58,7 +58,7 @@ public sealed class RoleGrantConfiguration : IEntityTypeConfiguration<RoleGrant>
 {
     public void Configure(EntityTypeBuilder<RoleGrant> builder)
     {
-        builder.ToTable("role_grants");
+        builder.ToTable("role_grants", AccessDb.Schema);
         builder.HasKey(g => new { g.PersonId, g.Role });
         builder.Property(g => g.Role).HasMaxLength(RoleGrant.MaxRoleLength);
         builder.Property(g => g.Version).IsConcurrencyToken();

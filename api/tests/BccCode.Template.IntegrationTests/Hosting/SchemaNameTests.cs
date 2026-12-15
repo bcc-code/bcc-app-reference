@@ -4,7 +4,7 @@ using Npgsql;
 
 namespace BccCode.Template.IntegrationTests.Hosting;
 
-/// <summary>A PR preview runs in its own schema: db-apply creates every table there and none in public.</summary>
+/// <summary>A PR preview runs in its own schemas: db-apply creates every table in pr&lt;N&gt; or a module's pr&lt;N&gt;_&lt;schema&gt;, and none in public.</summary>
 [Collection(SerialCollectionDefinition.Name)]
 public sealed class SchemaNameTests(AppFixture fixture) : AppTest(fixture)
 {
@@ -20,12 +20,15 @@ public sealed class SchemaNameTests(AppFixture fixture) : AppTest(fixture)
         (await SchemaCommands.RunAsync("db-apply", connectionString, settings)).Should().Be(0);
         (await SchemaCommands.RunAsync("db-assert", connectionString, settings)).Should().Be(0);
 
+        // Wolverine's envelope tables and the migration history go to the base schema, each module's tables to its own under it.
         var inSchema = await TablesAsync(connectionString, SCHEMA);
-        // Wolverine's envelope tables and the EF Core tables go to the same schema: the migration history
-        // and the host's own tables included.
-        inSchema.Should().Contain(["wolverine_incoming_envelopes", "wolverine_outgoing_envelopes", "wolverine_dead_letters"]);
-        inSchema.Should().Contain(["note", "auth_sessions", "data_protection_keys", "__ef_migrations_history"]);
+        inSchema.Should().Contain(["wolverine_incoming_envelopes", "wolverine_outgoing_envelopes", "wolverine_dead_letters", "__ef_migrations_history"]);
+        inSchema.Should().NotContain(["note", "person_identities", "role_grants", "auth_sessions", "data_protection_keys"]);
+        (await TablesAsync(connectionString, $"{SCHEMA}_notes")).Should().Equal("note");
+        (await TablesAsync(connectionString, $"{SCHEMA}_access")).Should().BeEquivalentTo(["person_identities", "role_grants"]);
+        (await TablesAsync(connectionString, $"{SCHEMA}_security")).Should().BeEquivalentTo(["auth_sessions", "data_protection_keys"]);
         (await TablesAsync(connectionString, "public")).Should().BeEmpty("nothing is created in public for a preview");
+        (await TablesAsync(connectionString, "notes")).Should().BeEmpty("a module's own schema is the sandbox's and prod's, not a preview's");
 
         // The host maps its tables to the schema, the notes are written to it, and the outbox is there too.
         await using var host = await Fixture.StartHostAsync(new Dictionary<string, string?>
@@ -39,7 +42,7 @@ public sealed class SchemaNameTests(AppFixture fixture) : AppTest(fixture)
         await host.Scenario(s => { s.As(user); s.Post.Json(new EditNoteRequest("Edited", "", note.Version)).ToUrl($"/api/notes/{note.Id}/edit"); s.StatusCodeShouldBeOk(); });
         await host.Scenario(s => { s.As(user); s.Post.Json(new ArchiveNoteRequest(2)).ToUrl($"/api/notes/{note.Id}/archive"); s.StatusCodeShouldBe(204); });
 
-        (await CountAsync(connectionString, $"{SCHEMA}.note where version = 3 and archived_at is not null")).Should().Be(1);
+        (await CountAsync(connectionString, $"{SCHEMA}_notes.note where version = 3 and archived_at is not null")).Should().Be(1);
         (await TablesAsync(connectionString, "public")).Should().BeEmpty();
     }
 

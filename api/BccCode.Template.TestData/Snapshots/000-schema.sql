@@ -19,65 +19,36 @@ SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
 
+--
+-- Name: access; Type: SCHEMA; Schema: -; Owner: -
+--
+
+CREATE SCHEMA access;
+
+
+--
+-- Name: notes; Type: SCHEMA; Schema: -; Owner: -
+--
+
+CREATE SCHEMA notes;
+
+
+--
+-- Name: security; Type: SCHEMA; Schema: -; Owner: -
+--
+
+CREATE SCHEMA security;
+
+
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
 
 --
--- Name: __ef_migrations_history; Type: TABLE; Schema: public; Owner: -
+-- Name: person_identities; Type: TABLE; Schema: access; Owner: -
 --
 
-CREATE TABLE public.__ef_migrations_history (
-    migration_id character varying(150) NOT NULL,
-    product_version character varying(32) NOT NULL
-);
-
-
---
--- Name: auth_sessions; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.auth_sessions (
-    key character varying(100) NOT NULL,
-    protected_ticket bytea NOT NULL,
-    issuer text NOT NULL,
-    sid text,
-    subject text NOT NULL,
-    expires_at timestamp with time zone NOT NULL
-);
-
-
---
--- Name: data_protection_keys; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.data_protection_keys (
-    friendly_name character varying(200) NOT NULL,
-    xml text NOT NULL
-);
-
-
---
--- Name: note; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.note (
-    id uuid NOT NULL,
-    owner_id uuid NOT NULL,
-    title character varying(200) NOT NULL,
-    body character varying(10000) NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    archived_at timestamp with time zone,
-    version integer NOT NULL
-);
-
-
---
--- Name: person_identities; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.person_identities (
+CREATE TABLE access.person_identities (
     provider character varying(30) NOT NULL,
     subject character varying(512) NOT NULL,
     person_id uuid NOT NULL,
@@ -90,10 +61,10 @@ CREATE TABLE public.person_identities (
 
 
 --
--- Name: role_grants; Type: TABLE; Schema: public; Owner: -
+-- Name: role_grants; Type: TABLE; Schema: access; Owner: -
 --
 
-CREATE TABLE public.role_grants (
+CREATE TABLE access.role_grants (
     person_id uuid NOT NULL,
     role character varying(100) NOT NULL,
     granted_at timestamp with time zone NOT NULL,
@@ -101,6 +72,32 @@ CREATE TABLE public.role_grants (
     revoked_at timestamp with time zone,
     revoked_by uuid,
     version integer NOT NULL
+);
+
+
+--
+-- Name: note; Type: TABLE; Schema: notes; Owner: -
+--
+
+CREATE TABLE notes.note (
+    id uuid NOT NULL,
+    owner_id uuid NOT NULL,
+    title character varying(200) NOT NULL,
+    body character varying(10000) NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    archived_at timestamp with time zone,
+    version integer NOT NULL
+);
+
+
+--
+-- Name: __ef_migrations_history; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.__ef_migrations_history (
+    migration_id character varying(150) NOT NULL,
+    product_version character varying(32) NOT NULL
 );
 
 
@@ -164,7 +161,24 @@ CREATE TABLE public.wolverine_dead_letters (
     replay_count integer,
     last_replayed_at timestamp with time zone,
     archived_at timestamp with time zone,
+    saga_id character varying(500),
+    tag character varying(100),
     expires timestamp with time zone
+);
+
+
+--
+-- Name: wolverine_deduplicated_responses; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.wolverine_deduplicated_responses (
+    deduplication_id character varying(250) NOT NULL,
+    expires timestamp with time zone NOT NULL,
+    fingerprint character varying(64) NOT NULL,
+    claim_token character varying(36) NOT NULL,
+    status_code integer,
+    body text,
+    location text
 );
 
 
@@ -194,6 +208,7 @@ CREATE TABLE public.wolverine_incoming_envelopes (
     message_type character varying NOT NULL,
     received_at character varying,
     keep_until timestamp with time zone,
+    group_id character varying,
     "timestamp" timestamp with time zone DEFAULT now()
 );
 
@@ -254,7 +269,8 @@ CREATE TABLE public.wolverine_nodes (
     started timestamp with time zone DEFAULT now() NOT NULL,
     health_check timestamp with time zone DEFAULT now() NOT NULL,
     version character varying,
-    capabilities text[]
+    capabilities text[],
+    load_factor double precision
 );
 
 
@@ -291,6 +307,30 @@ CREATE TABLE public.wolverine_outgoing_envelopes (
     attempts integer DEFAULT 0,
     message_type character varying NOT NULL,
     "timestamp" timestamp with time zone DEFAULT clock_timestamp()
+);
+
+
+--
+-- Name: auth_sessions; Type: TABLE; Schema: security; Owner: -
+--
+
+CREATE TABLE security.auth_sessions (
+    key character varying(100) NOT NULL,
+    protected_ticket bytea NOT NULL,
+    issuer text NOT NULL,
+    sid text,
+    subject text NOT NULL,
+    expires_at timestamp with time zone NOT NULL
+);
+
+
+--
+-- Name: data_protection_keys; Type: TABLE; Schema: security; Owner: -
+--
+
+CREATE TABLE security.data_protection_keys (
+    friendly_name character varying(200) NOT NULL,
+    xml text NOT NULL
 );
 
 
