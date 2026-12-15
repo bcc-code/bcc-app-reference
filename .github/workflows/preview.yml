@@ -285,7 +285,7 @@ jobs:
           if [ -z "$exists" ]; then reset=true; fi
           if [ "$reset" = true ]; then
             # The base schema and each module's under it (pr<N>_notes, ADR 0033); schema is pr<N>, digits only after "pr".
-            sql "DO \$\$ DECLARE s text; BEGIN FOR s IN SELECT nspname FROM pg_namespace WHERE nspname = '$schema' OR nspname LIKE '${schema}\_%' LOOP EXECUTE format('DROP SCHEMA %I CASCADE', s); END LOOP; END \$\$"
+            sql "DO \$\$ DECLARE s text; BEGIN FOR s IN SELECT nspname FROM pg_namespace WHERE nspname = '$schema' OR starts_with(nspname, '${schema}_') LOOP EXECUTE format('DROP SCHEMA %I CASCADE', s); END LOOP; END \$\$"
             sql "CREATE SCHEMA \"$schema\""
           fi
           jasper db-apply
@@ -441,7 +441,7 @@ jobs:
             echo "::error::The Cloud SQL Auth Proxy did not start listening on 5432."; exit 1
           fi
           # The base schema and each module's under it (pr<N>_notes, ADR 0033).
-          psql -w -v ON_ERROR_STOP=1 -c "DO \$\$ DECLARE s text; BEGIN FOR s IN SELECT nspname FROM pg_namespace WHERE nspname = '$COMPONENT' OR nspname LIKE '${COMPONENT}\_%' LOOP EXECUTE format('DROP SCHEMA %I CASCADE', s); END LOOP; END \$\$" \
+          psql -w -v ON_ERROR_STOP=1 -c "DO \$\$ DECLARE s text; BEGIN FOR s IN SELECT nspname FROM pg_namespace WHERE nspname = '$COMPONENT' OR starts_with(nspname, '${COMPONENT}_') LOOP EXECUTE format('DROP SCHEMA %I CASCADE', s); END LOOP; END \$\$" \
             "host=127.0.0.1 port=5432 dbname=$DB_NAME user=$db_user"
 
   # The called workflow checks out the run's ref: the base branch on pull_request_target and workflow_dispatch, the PR's

@@ -106,7 +106,8 @@ jobs:
           workflows=$(echo "$files" | grep -Eq '^\.github/' && echo true || echo false)
           has() { if [ "$workflows" = true ] || echo "$files" | grep -Eq "$1"; then echo true; else echo false; fi; }
           echo "backend=$(has '^(api/|Directory\.|global\.json|BccCode\.Template\.slnx|\.editorconfig|\.config/)')" >> "$GITHUB_OUTPUT"
-          echo "frontend=$(has '^(frontend/|api/BccCode\.Template\.Api/BccCode\.Template\.Api\.json)')" >> "$GITHUB_OUTPUT"
+          # The domain projects too: frontend/src/modules.test.ts reads their module and area folders.
+          echo "frontend=$(has '^(frontend/|api/BccCode\.Template\.Api/BccCode\.Template\.Api\.json|api/BccCode\.Template\.Domain\.)')" >> "$GITHUB_OUTPUT"
           echo "infra=$(has '^(infra/|scripts/init-app)')" >> "$GITHUB_OUTPUT"
           echo "architecture=$(has '^docs/architecture/')" >> "$GITHUB_OUTPUT"
 

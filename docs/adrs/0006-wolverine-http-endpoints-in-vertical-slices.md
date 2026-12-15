@@ -4,6 +4,8 @@
 - Date: 2026-11-13
 - Drafted with AI assistance; a person must review it before it is accepted.
 - Adapted from bcc-ateam ADR 0006.
+- Amended by [0033](0033-modules-in-domain-projects-with-a-schema-each.md): an endpoint is a file in its module's `Commands/` or
+  `Queries/` (`api/BccCode.Template.Domain.Core/Notes/Commands/CreateNote.cs`), not in `api/BccCode.Template/<Feature>/`.
 
 ## Context
 

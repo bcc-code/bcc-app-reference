@@ -1,5 +1,7 @@
 # Business processes
 
+- Drafted with AI assistance; a person must review it against the code before it is relied on.
+
 How a business process is written, found, owned and changed in this repository. Read it before reading, adding or changing one.
 The other conventions are in [AGENTS.md](../AGENTS.md), and what a module is and how it is laid out in [MODULES.md](MODULES.md).
 Decided in [ADR 0034](../docs/adrs/0034-business-processes-as-chapters-of-the-event-model.md), as in BCC Event Planner.

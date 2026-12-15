@@ -51,6 +51,13 @@ public sealed class EventModelTests(AppFixture fixture) : AppTest(fixture)
         // The Given/When/Then comments of a [BobcatSpec] test, which Bobcat's generator registers in this assembly.
         var processes = ListBusinessProcessesEndpoint.From(chapters, identity => [.. DeclaredSteps.For(identity).Select(s => $"{s.Keyword} {s.Text}")]).BusinessProcesses;
         processes.Select(p => p.Id).Should().OnlyHaveUniqueItems("a business process is found by its id");
+        var archive = processes.Single(p => p.Id == "archive-a-note");
+        archive.Steps.Select(s => s.Name).Should().Equal(["ArchiveNoteRequest", nameof(BccCode.Template.Notes.NoteArchivedMessage)],
+            "a step comes after the step whose message starts it");
+        // The version leaves out where the code is (ADR 0034): the same model without it gives the same versions.
+        var withoutCode = ListBusinessProcessesEndpoint.From(chapters with { Slices = [.. chapters.Slices.Select(s => s with { HandlerType = null })] },
+            identity => [.. DeclaredSteps.For(identity).Select(s => $"{s.Keyword} {s.Text}")]);
+        withoutCode.BusinessProcesses.Select(p => p.Version).Should().Equal(processes.Select(p => p.Version), "moving a file changes no version");
         processes.SelectMany(p => p.Steps).SelectMany(s => s.Rules.SelectMany(r => r.Examples).Concat(s.Examples)).Where(e => e.Steps.Count == 0).Select(e => e.Name)
             .Should().BeEmpty("an example says its steps, as // Given, // When and // Then comments in its test");
         var stale = new List<string>();

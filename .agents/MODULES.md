@@ -1,5 +1,7 @@
 # Modules
 
+- Drafted with AI assistance; a person must review it against the code before it is relied on.
+
 What a module is in this repository, when to create one, and how it is laid out. Read it before adding or changing a module or
 an area of one, before moving code between modules, and before putting code in the shared project. The other conventions are in
 [AGENTS.md](../AGENTS.md); how a business process is declared is in [PROCESSES.md](PROCESSES.md).

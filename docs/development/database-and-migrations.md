@@ -24,7 +24,9 @@ EF Core migrations and Wolverine's envelope tables; `jasper db-assert` checks th
 - **Tests:** the integration fixture runs `db-apply` and `db-assert`.
 - **Previews:** `Persistence:Schema=pr<N>` puts a preview in its own schemas, `pr<N>` and `pr<N>_*` ([pr-previews](../pr-previews.md)).
 
-Migrations are expand-only: the previous release must still run against the new schema, so a traffic rollback stays safe.
+Migrations are expand-only: the previous release must still run against the new schema, so a traffic rollback stays safe. The
+one exception is `MoveTablesToModuleSchemas`, which moved the tables into the module schemas: a roll-forward point
+([ADR 0033](../adrs/0033-modules-in-domain-projects-with-a-schema-each.md)).
 Contract (drop or rename) in a later release.
 
 The shared platform database sits behind PgBouncer in transaction mode, which rejects `search_path` as a connection parameter and
@@ -33,7 +35,9 @@ transaction starts with `set local search_path` to the base schema, where the fi
 schemas, created their tables, and the history table is named with its schema
 (`TemplateMigrations` in `EntityFrameworkConfiguration.cs`; `MigrationsBehindPgBouncerTests` runs it through PgBouncer). A migration
 that runs without a transaction (`suppressTransaction: true`, as `create index concurrently` needs) gets the server's default path,
-so its SQL must name the schema itself; raw SQL in a migration must not name a module's schema, which a preview maps.
+so its SQL must name the schema itself. A migration's raw SQL must not name a module's schema, which a preview maps: for
+`create index concurrently` on a module's table, use `HasIndex(...).IsCreatedConcurrently()`, whose operation names the schema
+and is mapped.
 
 ## Add a migration
 

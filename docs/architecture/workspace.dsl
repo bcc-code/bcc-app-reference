@@ -15,9 +15,9 @@ workspace "Template application" "C4 model of the BCC application template (the 
         app = softwareSystem "Template application" "Personal notes. The sample an application is made from." {
             frontend = container "Frontend" "Single-page app. index.html comes from the API; the hashed /assets come from a bucket behind Cloud CDN." "Vue 3, TypeScript" "Web Browser"
             api = container "API" "Serves the API under /api and the SPA's index.html. Signs users in as a BFF with server-side sessions." ".NET 11, Wolverine.HTTP, EF Core" {
-                notes = component "Notes" "Create, edit and archive a person's notes. A note the caller cannot see answers 404."
-                currentUser = component "Current user" "Who is signed in, and their roles."
-                adminStats = component "Admin" "Note counts, and the list of people who signed in with grant and revoke of the admin role, for administrators."
+                notes = component "Notes" "Module Notes: create, edit and archive a person's notes. A note the caller cannot see answers 404."
+                currentUser = component "Current user" "Module Access, area Users: who is signed in, and their roles."
+                adminStats = component "Admin" "Module Access: note counts, the people who signed in with grant and revoke of the admin role, and the business processes, for administrators."
             }
             messages = container "Message topic" "Internal messages between the API's own handlers, pushed back to the API. Locally the durable inbox does this." "Google Pub/Sub" "Queue"
             database = container "Database" "Notes, sessions, Data Protection keys, and Wolverine's outbox, inbox and dead letters." "PostgreSQL" "Database"
@@ -98,7 +98,7 @@ workspace "Template application" "C4 model of the BCC application template (the 
                 pubsub = deploymentNode "Pub/Sub" "One topic per PR, push subscription with a dead-letter topic." "Google Pub/Sub" {
                     messagesInstance = containerInstance app.messages
                 }
-                cloudSql = deploymentNode "Cloud SQL" "The platform's shared instance; one schema pr<N> per preview." "Cloud SQL for PostgreSQL" {
+                cloudSql = deploymentNode "Cloud SQL" "The platform's shared instance; per preview the schema pr<N> and each module's under it (pr<N>_notes)." "Cloud SQL for PostgreSQL" {
                     databaseInstance = containerInstance app.database
                 }
             }
@@ -119,7 +119,7 @@ workspace "Template application" "C4 model of the BCC application template (the 
             autolayout tb
         }
 
-        component app.api "Components" "The feature slices in the API." {
+        component app.api "Components" "The modules in the API: Notes and Access." {
             include *
             autolayout tb
         }

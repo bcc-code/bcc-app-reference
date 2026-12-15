@@ -1,8 +1,12 @@
 # AGENTS Guide
 
-The guide for agents and developers working in this repository. `CLAUDE.md` imports this file and points to the two guides in
-`.agents/` ([MODULES.md](.agents/MODULES.md), [PROCESSES.md](.agents/PROCESSES.md)). Keep it lean: link to docs, specs and ADRs
-instead of copying them.
+The guide for agents and developers working in this repository. `CLAUDE.md` only imports this file. Keep it lean: link to
+docs, specs and ADRs instead of copying them.
+
+Always read [.agents/MODULES.md](.agents/MODULES.md), and follow it, before adding or changing a module or an area of one, before
+moving code between modules or into the shared project, and whenever you need to know where a file goes. Always read
+[.agents/PROCESSES.md](.agents/PROCESSES.md), and follow it, before reading, adding or changing a business process: a chapter of
+the Event Model, shown on the `/processes` page. Every new endpoint or handler is a step of one.
 
 BCC App Template: a template for new BCC applications. .NET 11 backend (Wolverine.HTTP, EF Core on Postgres), Vue 3 frontend (BCC
 component library, Tailwind 4, TanStack Query, generated Hey API client), orchestrated with .NET Aspire. One sample app, the
@@ -190,7 +194,8 @@ Each rule says why, and which test or guard enforces it (standard 24.3).
   in its module's `Models/<Module>EventModel.cs` in the same change, and every rule has a `[BobcatSpec]` example. `EventModelTests`
   fails otherwise and rewrites `docs/event-model.md`; commit it.
 - **The schema never changes at API startup.** The `schema` resource runs `jasper db-apply` locally, a deploy step in GCP (standard 12);
-  `AutoCreate.None` everywhere. Schema changes are additive, so a traffic rollback stays safe.
+  `AutoCreate.None` everywhere. Schema changes are additive, so a traffic rollback stays safe; the one exception is
+  `MoveTablesToModuleSchemas`, a roll-forward point (ADR 0033).
 - **Business values that change without a deploy are stored data**, not constants or `appsettings` (a season's dates, contact details),
   changed on a settings page by an administrator. A value another system owns, a URL or a secret stays configuration.
 - **Packages:** central versions in `Directory.Packages.props`; lock files are committed for every project, the AppHost and E2E projects included (Aspire 17 no longer
@@ -288,7 +293,8 @@ with IAM authentication, behind the platform gateway; only `/assets/*` comes fro
 - The persona person uids are written once, in `api/OidcMock/Personas.cs`; the seeder, the integration tests and the AppHost compile that
   file in as a link (the E2E tests get it through their AppHost reference). Seeding runs only in the environments `SeedingGate` allows (Development, Test, Sandbox, Preview).
 - A module's sets are extension properties (`db.Notes`, in `Models/NotesDb.cs`), which a query expression cannot use: a subquery is
-  `db.Set<RoleGrant>()`. Raw SQL names the module's schema (`notes.note`); a migration's raw SQL must not, as previews map it.
+  `db.Set<RoleGrant>()`. Raw SQL at run time takes a table's schema from the model (`GetSchema()`, as `DeleteAllDataAsync` does),
+  because a preview's is `pr<N>_notes`; a migration's raw SQL must not name a module's schema.
 - Bobcat ties a test class to one business process (`[BobcatFeature]`), so the examples of a business process are a class of their own;
   helpers the other tests share go in an abstract base (`NotesTest`).
 - `dotnet test` uses the Microsoft.Testing.Platform runner (`global.json`): pass `--project` or `--solution`, not a bare path.

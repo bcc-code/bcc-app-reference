@@ -15,3 +15,8 @@ The administrators' list of the people who have signed in, and the grant and rev
 ## Stats
 
 The administrators' overview (`/api/admin/stats`): how many notes there are, active and archived, read from the notes module.
+
+## BusinessProcesses
+
+The business processes of every module (`/api/admin/business-processes`), as Wolverine's Event Model has them, with the examples
+`EventModelTests` writes to `business-process-examples.json`, for the `/processes` page ([.agents/PROCESSES.md](../../../.agents/PROCESSES.md)).
