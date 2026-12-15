@@ -34,7 +34,7 @@ their own state, applied to the landing zone's `dev` environment, not to sandbox
 - `infra/preview/`: one workspace per PR (component `pr<N>`), applied and destroyed by `.github/workflows/preview.yml`. It
   holds the API and the OIDC mock as Cloud Run services (pinned to one instance), the runtime accounts (the API's is a member
   of the database group), the Pub/Sub topic, the durability-pass job and the per-PR secrets. The API gets its own Postgres
-  schema, `Persistence__Schema=pr<N>`. The test data comes from the seeder, which runs from its image on the CI runner after
+  schema, `Persistence__Schema=pr<N>`, with each module's schema under it (`pr<N>_notes`, ADR 0033). The test data comes from the seeder, which runs from its image on the CI runner after
   the apply; Terraform does not create it.
 
 The CI `infra` job runs `fmt`, `init -backend=false` and `validate` on all three roots.

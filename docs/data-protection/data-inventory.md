@@ -15,9 +15,9 @@ The OIDC `sub` claim is kept in the session store (section 2) and in the identit
 
 ## Stores
 
-### 1. Notes (`note` table)
+### 1. Notes (`notes.note` table)
 
-- **Code:** `api/BccCode.Template/Notes/` and the storage in `api/BccCode.Template/`.
+- **Code:** the Notes module, `api/BccCode.Template.Domain.Core/Notes/`, and the storage in `api/BccCode.Template.Shared/Persistence/`.
 - **Where:** tables in the environment's Postgres database (Cloud SQL, in the region of the project).
 - **Fields:**
   - `note`: id, owner personUid, title and body (free text written by the user, which may contain personal data about the user or others, and which the template cannot limit), created, edited and archived times, and `version`.
@@ -65,9 +65,9 @@ The template keeps no email address, phone number or address: the API requests t
 
 - The browser holds the session cookie and what the page shows. The SPA keeps no personal data in local storage. No token reaches the browser.
 
-### 7. Identities and role grants (`person_identities`, `role_grants`)
+### 7. Identities and role grants (`access.person_identities`, `access.role_grants`)
 
-- **Code:** `api/BccCode.Template/Security/` (the tables), `api/BccCode.Template.Api/Auth/SignInPeople.cs` (written at sign-in) and `api/BccCode.Template/Admin/` (the admin page's list, grant and revoke), [ADR 0031](../adrs/0031-entra-id-sign-in-next-to-bcc-signon.md).
+- **Code:** the Access module, `api/BccCode.Template.Domain.Features/Access/` (the tables in `Models/`, the admin page's list, grant and revoke in `People/`), and `api/BccCode.Template.Api/Auth/SignInPeople.cs` (written at sign-in), [ADR 0031](../adrs/0031-entra-id-sign-in-next-to-bcc-signon.md).
 - **Where:** two tables in the environment's Postgres database.
 - **Fields:**
   - `person_identities`: provider (`bcc-signon` or `entra`), the provider's `sub` (for Entra a pairwise, per-registration value that names no one outside the tenant), issuer, person id, display name (the `name` claim of the last sign-in, at most 200 characters), first and last sign-in time, and `version`. No email address is requested or stored.

@@ -1,7 +1,18 @@
 # Database and migrations
 
 Domain data is relational: ordinary tables in Postgres through EF Core. The model is `TemplateDb` in
-`api/BccCode.Template.Shared/Persistence/`; migrations are in `api/BccCode.Template.Shared/Persistence/Migrations/`.
+`api/BccCode.Template.Shared/Persistence/`; migrations are in `api/BccCode.Template.Shared/Persistence/Migrations/`. `TemplateDb`
+knows no module: it builds its model from the domain projects' entity configurations, and a module reaches its tables through the
+extension properties in its `Models/<Module>Db.cs` ([MODULES.md](../../.agents/MODULES.md#the-tables)).
+
+## Schemas
+
+Each module's tables are in a Postgres schema of its own, named in its `<Module>Db.Schema` ([ADR 0033](../adrs/0033-modules-in-domain-projects-with-a-schema-each.md);
+`ModulesTests` keeps it): `notes`, `access`, and `security` for the host's sessions and keys. Wolverine's tables and the migration
+history are in the base schema, `Persistence:Schema` (`public`). A PR preview's base schema is `pr<N>`, and it puts each module's
+under it: `pr<N>_notes`, `pr<N>_access`, `pr<N>_security`. The app's model does that at run time (`PersistenceSchema.Of`), and
+`ModuleSchemaMigrationsSqlGenerator` does it when the migrations are applied, so the migrations themselves name only the modules'
+own schemas.
 
 ## The schema step
 
@@ -11,17 +22,18 @@ EF Core migrations and Wolverine's envelope tables; `jasper db-assert` checks th
 - **Locally:** the AppHost runs it as the `schema` resource. The seeder and the API wait for it.
 - **Deploy:** a step in `deploy.yml` runs the pushed image with `db-apply` through the Cloud SQL Auth Proxy, then `REASSIGN OWNED`.
 - **Tests:** the integration fixture runs `db-apply` and `db-assert`.
-- **Previews:** `Persistence:Schema=pr<N>` puts a preview in its own schema ([pr-previews](../pr-previews.md)).
+- **Previews:** `Persistence:Schema=pr<N>` puts a preview in its own schemas, `pr<N>` and `pr<N>_*` ([pr-previews](../pr-previews.md)).
 
 Migrations are expand-only: the previous release must still run against the new schema, so a traffic rollback stays safe.
 Contract (drop or rename) in a later release.
 
 The shared platform database sits behind PgBouncer in transaction mode, which rejects `search_path` as a connection parameter and
 keeps no session state between transactions. So the schema step puts no `search_path` on its connection: each migration's
-transaction starts with `set local search_path` to the configured schema, and the history table is named with its schema
+transaction starts with `set local search_path` to the base schema, where the first migrations, written before the modules had
+schemas, created their tables, and the history table is named with its schema
 (`TemplateMigrations` in `EntityFrameworkConfiguration.cs`; `MigrationsBehindPgBouncerTests` runs it through PgBouncer). A migration
 that runs without a transaction (`suppressTransaction: true`, as `create index concurrently` needs) gets the server's default path,
-so its SQL must name the schema itself.
+so its SQL must name the schema itself; raw SQL in a migration must not name a module's schema, which a preview maps.
 
 ## Add a migration
 
@@ -48,7 +60,7 @@ on every fresh start.
   `800-sequences.sql` and `900-post-data.sql` (indexes, constraints). Many small files, because DCP copies no file over 50 MB into a
   container; the writer fails when one gets that large. The files are generated and marked `linguist-generated` and `-diff` in
   `.gitattributes`.
-- **Never in it:** the rows of `auth_sessions` and `data_protection_keys` (sessions and keys belong to one running instance). Their
+- **Never in it:** the rows of `security.auth_sessions` and `security.data_protection_keys` (sessions and keys belong to one running instance). Their
   table definitions are kept.
 - **Deterministic.** The seeder uses fixed ids and a fixed date (`SeedNotes`), never the clock or a random id, so the same inputs give
   byte-identical files. Keep it that way when you add seed data; a second run of the writer must give no `git diff`.

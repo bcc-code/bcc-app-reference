@@ -9,7 +9,7 @@ pnpm --dir frontend run test                            # frontend unit tests (v
 |---|---|---|
 | `api/tests/BccCode.Template.Tests` | Unit tests: `Permission`, `Validate` and `Handle` called directly, value types, the entity methods | Nothing |
 | `api/tests/BccCode.Template.IntegrationTests` | The real host with Alba against Testcontainers Postgres: endpoints, the endpoint policy sweep, ownership (403 for a foreign note, 404 for an unknown one, and nothing written), push receivers, the committed OpenAPI document | Docker |
-| `api/tests/BccCode.Template.ArchitectureTests` | Slice shape (static endpoint classes, sealed records, no `*Service` or `*Repository`), message markers, layering between the feature project and the host, no background work, logging rules | Nothing (reads the built assemblies) |
+| `api/tests/BccCode.Template.ArchitectureTests` | Slice shape (static endpoint classes, sealed records, no `*Service` or `*Repository`), message markers, the modules (`ModulesTests`: which module uses which, who writes a table, each table's schema; `ModulesLayoutTests`: where a file goes), layering between the shared and domain project and the host, no background work, logging rules | Nothing (reads the built assemblies) |
 | `api/tests/BccCode.Template.E2eTests` | .NET Playwright against the AppHost (`E2E=true`), with an axe check of every main state | Docker, a built `frontend/dist` |
 
 The integration tests sign in through real cookie sessions (`AsUser`, `As(personUid)`). There is no Pub/Sub emulator: messaging runs on

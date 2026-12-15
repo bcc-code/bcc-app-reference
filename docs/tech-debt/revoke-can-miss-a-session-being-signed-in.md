@@ -10,7 +10,7 @@ area: permissions
 
 # A revoke of the admin role can miss a session that is being signed in at that moment
 
-`RevokeAdminEndpoint` (`api/BccCode.Template/Admin/RevokeAdmin.cs`) revokes the grant and deletes the person's sessions in one transaction ([ADR 0031](../adrs/0031-entra-id-sign-in-next-to-bcc-signon.md)). A sign-in that is in flight can fall between the two steps:
+`RevokeAdminEndpoint` (`api/BccCode.Template.Domain.Features/Access/People/Commands/RevokeAdmin.cs`) revokes the grant and deletes the person's sessions in one transaction ([ADR 0031](../adrs/0031-entra-id-sign-in-next-to-bcc-signon.md)). A sign-in that is in flight can fall between the two steps:
 
 1. `SignInPeople.RecordAsync` reads the person's active grants (the admin role goes into the principal).
 2. The revoke commits: the grant is revoked and the sessions that exist now are deleted.

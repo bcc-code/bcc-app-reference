@@ -16,4 +16,4 @@ git status                             # commit the document and the client toge
 - The document is byte-stable (sorted, LF line endings). A diff in it means the contract changed.
 - `/internal/**` routes are not in the document. The frontend calls the API only through the generated client and the one fetch
   wrapper that handles 401 → login.
-- Tags and operation ids come from the feature folder and the endpoint class name; do not set them by hand.
+- Tags and operation ids come from the module and the endpoint class name; do not set them by hand. One client per module (`AccessClient`).
