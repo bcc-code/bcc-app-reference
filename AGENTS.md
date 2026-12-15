@@ -1,7 +1,8 @@
 # AGENTS Guide
 
-The guide for agents and developers working in this repository. `CLAUDE.md` only imports this file. Keep it lean: link to
-docs, specs and ADRs instead of copying them.
+The guide for agents and developers working in this repository. `CLAUDE.md` is a symlink to this file: one source, as
+standard 24.1 asks with `@AGENTS.md`, and the same text for a tool that does not follow imports. Keep it lean: link to docs,
+specs and ADRs instead of copying them.
 
 Always read [.agents/MODULES.md](.agents/MODULES.md), and follow it, before adding or changing a module or an area of one, before
 moving code between modules or into the shared project, and whenever you need to know where a file goes. Always read
