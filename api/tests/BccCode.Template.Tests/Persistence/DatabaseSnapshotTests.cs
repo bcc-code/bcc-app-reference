@@ -1,3 +1,4 @@
+using BccCode.Template.Api.Configuration;
 using BccCode.Template.Persistence;
 using Microsoft.EntityFrameworkCore;
 

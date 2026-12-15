@@ -423,7 +423,20 @@
           "WolverineFx": "7.1.1"
         }
       },
-      "bcccode.template": {
+      "bcccode.template.domain.core": {
+        "type": "Project",
+        "dependencies": {
+          "BccCode.Template.Shared": "[1.0.0, )"
+        }
+      },
+      "bcccode.template.domain.features": {
+        "type": "Project",
+        "dependencies": {
+          "BccCode.Template.Domain.Core": "[1.0.0, )",
+          "BccCode.Template.Shared": "[1.0.0, )"
+        }
+      },
+      "bcccode.template.shared": {
         "type": "Project",
         "dependencies": {
           "EFCore.NamingConventions": "[11.0.0, )",

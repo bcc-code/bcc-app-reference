@@ -1,3 +1,4 @@
+using BccCode.Template.Access;
 using BccCode.Template.Api.Auth;
 using BccCode.Template.IntegrationTests.Infrastructure;
 using BccCode.Template.Persistence;

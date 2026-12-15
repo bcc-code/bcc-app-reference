@@ -1,5 +1,4 @@
 using System.Reflection;
-using BccCode.Template.Notes;
 using Wolverine.Http;
 
 namespace BccCode.Template.Tests.Configuration;
@@ -50,7 +49,7 @@ public sealed class RouteConventionTests
     [Fact]
     public void Every_enum_in_a_route_is_taken_by_its_name_only()
     {
-        WithoutAlpha(EnumRouteParameters(typeof(CreateNoteEndpoint).Assembly)).Should().BeEmpty();
+        WithoutAlpha(TemplateDomains.Assemblies.SelectMany(EnumRouteParameters)).Should().BeEmpty();
     }
 
     [Fact]
@@ -62,7 +61,7 @@ public sealed class RouteConventionTests
     [Fact]
     public void Every_name_of_an_enum_in_a_route_passes_the_alpha_constraint()
     {
-        EnumRouteParameters(typeof(CreateNoteEndpoint).Assembly).Concat(EnumRouteParameters(typeof(RouteConventionTests).Assembly))
+        TemplateDomains.Assemblies.SelectMany(EnumRouteParameters).Concat(EnumRouteParameters(typeof(RouteConventionTests).Assembly))
             .SelectMany(e => Enum.GetNames(e.Parameter.ParameterType)).Where(n => !n.All(char.IsAsciiLetter))
             .Should().BeEmpty("a name the constraint refuses could never be asked for");
     }

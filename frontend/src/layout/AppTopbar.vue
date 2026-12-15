@@ -2,9 +2,9 @@
 import { BarChartIcon, DescriptionIcon } from '@bcc-code/icons-vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useI18n } from 'vue-i18n'
-import { mayOpenStats } from '@/admin/rules'
-import SignOutForm from '@/users/SignOutForm.vue'
-import { usersQueries } from '@/users/queries'
+import { mayOpenStats } from '@/modules/access/rules'
+import SignOutForm from '@/modules/access/users/SignOutForm.vue'
+import { usersQueries } from '@/modules/access/users/queries'
 import LanguageSwitcher from './LanguageSwitcher.vue'
 import MenuLink from './MenuLink.vue'
 

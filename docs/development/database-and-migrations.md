@@ -1,7 +1,7 @@
 # Database and migrations
 
 Domain data is relational: ordinary tables in Postgres through EF Core. The model is `TemplateDb` in
-`api/BccCode.Template/Persistence/`; migrations are in `api/BccCode.Template/Persistence/Migrations/`.
+`api/BccCode.Template.Shared/Persistence/`; migrations are in `api/BccCode.Template.Shared/Persistence/Migrations/`.
 
 ## The schema step
 
@@ -27,8 +27,8 @@ so its SQL must name the schema itself.
 
 ```bash
 dotnet tool restore
-dotnet ef migrations add <Name> --project api/BccCode.Template --startup-project api/BccCode.Template.Api
-dotnet ef migrations has-pending-model-changes --project api/BccCode.Template --startup-project api/BccCode.Template.Api
+dotnet ef migrations add <Name> --project api/BccCode.Template.Shared --startup-project api/BccCode.Template.Api
+dotnet ef migrations has-pending-model-changes --project api/BccCode.Template.Shared --startup-project api/BccCode.Template.Api
 ```
 
 The design-time factory builds the model without connecting to a database. The unit test `MigrationTests.Every_model_change_has_a_migration` runs the same check, so the

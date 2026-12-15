@@ -21,7 +21,7 @@ public static class TestDataApp
         builder.AddServiceDefaults();
         builder.AddNpgsqlDataSource(ConnectionName);
         // The schema step (db-apply) owns the schema. The seeder only writes rows.
-        builder.Services.AddTemplateDb(PersistenceSchema.Read(builder.Configuration));
+        builder.Services.AddTemplateDb(PersistenceSchema.Read(builder.Configuration), new TemplateDbDomains(TemplateDomains.Assemblies));
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton<TestDataLog>();
         builder.Services.AddSingleton<SeedState>();

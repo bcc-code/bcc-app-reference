@@ -53,7 +53,7 @@ export type Options<
   meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta
 }
 
-export class AdminClient {
+export class AccessClient {
   /**
    * listPeople
    */
@@ -103,9 +103,7 @@ export class AdminClient {
       ...options,
     })
   }
-}
 
-export class UsersClient {
   /**
    * getMe
    */

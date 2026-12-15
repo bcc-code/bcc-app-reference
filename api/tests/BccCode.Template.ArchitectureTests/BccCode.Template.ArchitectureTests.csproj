@@ -14,7 +14,7 @@
     <Using Include="AwesomeAssertions" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\BccCode.Template\BccCode.Template.csproj" />
+    <ProjectReference Include="..\..\BccCode.Template.Domain.Features\BccCode.Template.Domain.Features.csproj" />
     <ProjectReference Include="..\..\BccCode.Template.Api\BccCode.Template.Api.csproj" />
   </ItemGroup>
 </Project>

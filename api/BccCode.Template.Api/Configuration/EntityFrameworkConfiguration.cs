@@ -31,7 +31,7 @@ public static class EntityFrameworkConfiguration
 
         // The data source gives /health a Postgres check and OpenTelemetry the Npgsql traces and metrics. EF Core shares it.
         ConfigureDataSource(builder);
-        builder.Services.AddTemplateDb(PersistenceSchema.Read(builder.Configuration));
+        builder.Services.AddTemplateDb(PersistenceSchema.Read(builder.Configuration), new TemplateDbDomains(TemplateDomains.Assemblies));
 
         builder.Services.AddSingleton<IAuthSessionStorage, EfAuthSessions>();
         builder.AddTemplateDataProtection(sp => new EfDataProtectionKeys(sp.GetRequiredService<IDbContextFactory<TemplateDb>>()));
@@ -89,7 +89,7 @@ public static partial class TemplateMigrations
             .UseNpgsql(connectionString.ConnectionString, npgsql => npgsql.MigrationsHistoryTable(TemplateDb.MigrationsHistoryTable, schema))
             .AddInterceptors(new SearchPathInterceptor(schema))
             .Options;
-        await using var db = new TemplateDb((DbContextOptions<TemplateDb>)options, TemplateDbSchema.ForMigrations);
+        await using var db = new TemplateDb((DbContextOptions<TemplateDb>)options, TemplateDbSchema.ForMigrations, new TemplateDbDomains(TemplateDomains.Assemblies));
 
         if (command == "db-apply")
         {

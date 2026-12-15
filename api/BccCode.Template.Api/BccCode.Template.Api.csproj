@@ -39,7 +39,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ServiceDefaults\ServiceDefaults.csproj" />
-    <ProjectReference Include="..\BccCode.Template\BccCode.Template.csproj" />
+    <ProjectReference Include="..\BccCode.Template.Domain.Features\BccCode.Template.Domain.Features.csproj" />
   </ItemGroup>
   <!-- Runtime compilation is Debug-only (#if DEBUG in WolverineConfiguration). The reference is unconditional so
        packages.lock.json is the same for every configuration (locked restore, NU1004); outside Debug its assets stay out. -->

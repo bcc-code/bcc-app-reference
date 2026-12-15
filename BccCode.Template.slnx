@@ -5,7 +5,9 @@
     <Project Path="api/ServiceDefaults/ServiceDefaults.csproj" />
   </Folder>
   <Folder Name="/Domain/">
-    <Project Path="api/BccCode.Template/BccCode.Template.csproj" />
+    <Project Path="api/BccCode.Template.Shared/BccCode.Template.Shared.csproj" />
+    <Project Path="api/BccCode.Template.Domain.Core/BccCode.Template.Domain.Core.csproj" />
+    <Project Path="api/BccCode.Template.Domain.Features/BccCode.Template.Domain.Features.csproj" />
   </Folder>
   <Folder Name="/Tests/">
     <Project Path="api/tests/BccCode.Template.Tests/BccCode.Template.Tests.csproj" />
@@ -22,5 +24,7 @@
     <File Path="Directory.Packages.props" />
     <File Path="global.json" />
     <File Path=".editorconfig" />
+    <File Path="api/Domain.props" />
+    <File Path="api/BannedSymbols.Domain.txt" />
   </Folder>
 </Solution>

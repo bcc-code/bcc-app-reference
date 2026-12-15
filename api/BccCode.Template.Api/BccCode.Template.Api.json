@@ -8,7 +8,7 @@
     "/api/admin/people": {
       "get": {
         "tags": [
-          "Admin"
+          "Access"
         ],
         "description": "listPeople",
         "operationId": "ListPeople",
@@ -41,7 +41,7 @@
     "/api/admin/people/{personId}/admin": {
       "put": {
         "tags": [
-          "Admin"
+          "Access"
         ],
         "description": "grantAdmin",
         "operationId": "GrantAdmin",
@@ -77,7 +77,7 @@
       },
       "delete": {
         "tags": [
-          "Admin"
+          "Access"
         ],
         "description": "revokeAdmin",
         "operationId": "RevokeAdmin",
@@ -125,7 +125,7 @@
     "/api/admin/stats": {
       "get": {
         "tags": [
-          "Admin"
+          "Access"
         ],
         "description": "getStats",
         "operationId": "GetStats",
@@ -149,7 +149,7 @@
     "/api/me": {
       "get": {
         "tags": [
-          "Users"
+          "Access"
         ],
         "description": "getMe",
         "operationId": "GetMe",
@@ -723,13 +723,10 @@
   },
   "tags": [
     {
-      "name": "Admin"
+      "name": "Access"
     },
     {
       "name": "Notes"
-    },
-    {
-      "name": "Users"
     }
   ]
 }

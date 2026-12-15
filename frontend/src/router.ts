@@ -1,9 +1,9 @@
 import type { QueryClient } from '@tanstack/vue-query'
 import { createRouter, createWebHistory, type RouterHistory } from 'vue-router'
-import { mayOpenStats } from '@/admin/rules'
+import { mayOpenStats } from '@/modules/access/rules'
 import type { GetMeResponse } from '@/client'
 import { queryClient as sharedQueryClient } from '@/queryClient'
-import { usersQueries } from '@/users/queries'
+import { usersQueries } from '@/modules/access/users/queries'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -22,10 +22,10 @@ export function createAppRouter(queryClient: QueryClient = sharedQueryClient, hi
     history,
     routes: [
       { path: '/', redirect: '/notes' },
-      { path: '/notes', component: () => import('@/notes/NotesListPage.vue') },
-      { path: '/notes/new', component: () => import('@/notes/NoteCreatePage.vue') },
-      { path: '/notes/:noteId/edit', component: () => import('@/notes/NoteEditPage.vue'), props: true },
-      { path: '/admin/stats', component: () => import('@/admin/StatsPage.vue'), meta: { allowed: mayOpenStats } },
+      { path: '/notes', component: () => import('@/modules/notes/NotesListPage.vue') },
+      { path: '/notes/new', component: () => import('@/modules/notes/NoteCreatePage.vue') },
+      { path: '/notes/:noteId/edit', component: () => import('@/modules/notes/NoteEditPage.vue'), props: true },
+      { path: '/admin/stats', component: () => import('@/modules/access/stats/StatsPage.vue'), meta: { allowed: mayOpenStats } },
       { path: '/no-access', name: 'no-access', component: () => import('@/components/NoAccessPage.vue') },
       { path: '/:pathMatch(.*)*', component: () => import('@/components/NotFoundPage.vue') },
     ],

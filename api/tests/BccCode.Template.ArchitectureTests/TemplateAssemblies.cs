@@ -1,27 +1,31 @@
 using System.Reflection;
+using BccCode.Template.Persistence;
 
 namespace BccCode.Template.ArchitectureTests;
 
 /// <summary>
-/// The two application assemblies the rules scan: the feature project <c>BccCode.Template</c> (slices, the database context,
-/// the changes) and the host <c>BccCode.Template.Api</c> (composition, sign-in, HTTP plumbing). Slices, handlers and messages are in
-/// the feature project; hosted services and logging classes could be in either.
+/// The application assemblies the rules scan (ADR 0033): the shared project <c>BccCode.Template.Shared</c> (the database context,
+/// what every module may use), the domain projects <c>BccCode.Template.Domain.Core</c> and <c>.Domain.Features</c> (the modules:
+/// slices, handlers and messages), and the host <c>BccCode.Template.Api</c> (composition, sign-in, HTTP plumbing). Hosted
+/// services and logging classes could be in any of them.
 /// </summary>
 public static class TemplateAssemblies
 {
-    public static Assembly Features { get; } = typeof(TemplateAssemblyMarker).Assembly;
+    /// <summary>The shared project and the domain projects: everything below the host.</summary>
+    public static IReadOnlyList<Assembly> Features { get; } = [typeof(TemplateDb).Assembly, .. TemplateDomains.Assemblies];
 
     public static Assembly Host { get; } = typeof(Program).Assembly;
 
-    public static IReadOnlyList<Assembly> All { get; } = [Features, Host];
+    public static IReadOnlyList<Assembly> All { get; } = [.. Features, Host];
 }
 
 public class TemplateAssembliesTests
 {
     [Fact]
-    public void The_scan_finds_the_feature_project_and_the_host()
+    public void The_scan_finds_the_shared_and_domain_projects_and_the_host()
     {
-        TemplateAssemblies.Features.GetName().Name.Should().Be("BccCode.Template");
+        TemplateAssemblies.Features.Select(a => a.GetName().Name)
+            .Should().Equal("BccCode.Template.Shared", "BccCode.Template.Domain.Core", "BccCode.Template.Domain.Features");
         TemplateAssemblies.Host.GetName().Name.Should().Be("BccCode.Template.Api");
     }
 }

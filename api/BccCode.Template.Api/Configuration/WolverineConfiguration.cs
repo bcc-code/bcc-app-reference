@@ -22,9 +22,9 @@ public static class WolverineConfiguration
         var schema = PersistenceSchema.Read(builder.Configuration);
         builder.Services.AddWolverine(options =>
         {
-            // Generated code compiles into the entry assembly. The slices live in BccCode.Template, so include it for discovery.
+            // Generated code compiles into the entry assembly. The modules live in the domain projects, so include them for discovery.
             options.ApplicationAssembly = typeof(Program).Assembly;
-            options.Discovery.IncludeAssembly(typeof(TemplateAssemblyMarker).Assembly);
+            foreach (var domain in TemplateDomains.Assemblies) options.Discovery.IncludeAssembly(domain);
 
             // ServerlessWithOutbox, Pub/Sub or the local inbox, and the failure policy (ADR 0024): a push receiver at
             // /internal/pubsub/{subscription} and the durability pass at /internal/durability/pass.

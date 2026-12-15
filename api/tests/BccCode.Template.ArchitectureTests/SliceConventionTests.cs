@@ -12,7 +12,7 @@ public class SliceConventionTests
 {
     private static IEnumerable<MethodInfo> EndpointMethods()
     {
-        return TemplateAssemblies.Features.GetTypes()
+        return TemplateAssemblies.Features.SelectMany(a => a.GetTypes())
             .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
             .Where(m => m.GetCustomAttributes().Any(a => a is WolverineHttpMethodAttribute));
     }
@@ -26,7 +26,7 @@ public class SliceConventionTests
     [Fact]
     public void Endpoints_are_static_classes()
     {
-        Types.InAssembly(TemplateAssemblies.Features).That().HaveNameEndingWith("Endpoint").Should().BeStatic().GetResult().FailingTypes
+        Types.InAssemblies(TemplateAssemblies.Features).That().HaveNameEndingWith("Endpoint").Should().BeStatic().GetResult().FailingTypes
             .Select(t => t.FullName).Should().BeNullOrEmpty();
     }
 
@@ -40,8 +40,8 @@ public class SliceConventionTests
     [Fact]
     public void Every_endpoint_class_lives_in_a_feature_folder()
     {
-        // BccCode.Template.<Feature>.<Name>Endpoint: one namespace segment below the project's root, and no further plumbing namespace.
-        Types.InAssembly(TemplateAssemblies.Features).That().HaveNameEndingWith("Endpoint").GetTypes()
+        // BccCode.Template.<Module>.<Name>Endpoint: one namespace segment below the root, and no further plumbing namespace.
+        Types.InAssemblies(TemplateAssemblies.Features).That().HaveNameEndingWith("Endpoint").GetTypes()
             .Select(t => t.FullName!).Where(name => name.Split('.').Length != 4).Should().BeEmpty();
     }
 
@@ -57,7 +57,7 @@ public class SliceConventionTests
             .Select(x => (x.Method, Response: IsValueTuple(x.Response) ? x.Response.GetGenericArguments()[0] : x.Response))
             .Where(x => !IsStorageAction(x.Response))   // an endpoint with no response body returns only the side effect, which names the stored type on purpose
             .Select(x => (x.Method, Response: x.Response.IsGenericType ? x.Response.GetGenericArguments()[0] : x.Response))
-            .Where(x => TemplateAssemblies.Features == x.Response.Assembly)
+            .Where(x => TemplateAssemblies.Features.Contains(x.Response.Assembly))
             .Where(x => !x.Response.IsSealed || x.Response.GetMethod("<Clone>$") is null)
             .Select(x => $"{x.Method.DeclaringType!.Name}.{x.Method.Name} returns {x.Response.Name}");
 
@@ -68,7 +68,7 @@ public class SliceConventionTests
 
     private static IEnumerable<MethodInfo> HandlerMethods()
     {
-        return TemplateAssemblies.Features.GetTypes()
+        return TemplateAssemblies.Features.SelectMany(a => a.GetTypes())
             .Where(t => t.Name.EndsWith("Handler", StringComparison.Ordinal))
             .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
             .Where(m => m.Name.StartsWith("Handle", StringComparison.Ordinal) || m.Name.StartsWith("Consume", StringComparison.Ordinal));

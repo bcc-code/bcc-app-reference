@@ -1229,22 +1229,12 @@
           "xunit.v3.runner.common": "[4.0.3]"
         }
       },
-      "bcccode.template": {
-        "type": "Project",
-        "dependencies": {
-          "EFCore.NamingConventions": "[11.0.0, )",
-          "Microsoft.EntityFrameworkCore": "[11.0.1, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )",
-          "WolverineFx.EntityFrameworkCore": "[7.1.1, )",
-          "WolverineFx.Http": "[7.1.1, )"
-        }
-      },
       "bcccode.template.api": {
         "type": "Project",
         "dependencies": {
           "Aspire.Npgsql": "[17.0.0, )",
           "BccCode.PubSub.Wolverine": "[2.0.0, )",
-          "BccCode.Template": "[1.0.0, )",
+          "BccCode.Template.Domain.Features": "[1.0.0, )",
           "Google.Cloud.Kms.V1": "[3.27.0, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[11.0.0, )",
           "Microsoft.AspNetCore.Authentication.OpenIdConnect": "[11.0.0, )",
@@ -1261,6 +1251,29 @@
           "WolverineFx.Pubsub.Http": "[7.1.1, )",
           "WolverineFx.RuntimeCompilation": "[7.1.1, )",
           "Yarp.ReverseProxy": "[2.3.0, )"
+        }
+      },
+      "bcccode.template.domain.core": {
+        "type": "Project",
+        "dependencies": {
+          "BccCode.Template.Shared": "[1.0.0, )"
+        }
+      },
+      "bcccode.template.domain.features": {
+        "type": "Project",
+        "dependencies": {
+          "BccCode.Template.Domain.Core": "[1.0.0, )",
+          "BccCode.Template.Shared": "[1.0.0, )"
+        }
+      },
+      "bcccode.template.shared": {
+        "type": "Project",
+        "dependencies": {
+          "EFCore.NamingConventions": "[11.0.0, )",
+          "Microsoft.EntityFrameworkCore": "[11.0.1, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )",
+          "WolverineFx.EntityFrameworkCore": "[7.1.1, )",
+          "WolverineFx.Http": "[7.1.1, )"
         }
       },
       "servicedefaults": {

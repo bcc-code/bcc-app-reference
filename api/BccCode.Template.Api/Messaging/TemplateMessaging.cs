@@ -94,9 +94,10 @@ public static class TemplateMessaging
         // the edge into its own internal message (standard 13.14).
     }
 
+    /// <summary>The message types of the modules (the domain projects) and of the shared project that implement <typeparamref name="T"/>.</summary>
     public static IEnumerable<Type> TypesImplementing<T>()
     {
-        return typeof(T).Assembly.GetTypes()
+        return TemplateDomains.Assemblies.Prepend(typeof(T).Assembly).Distinct().SelectMany(a => a.GetTypes())
             .Where(type => type is { IsClass: true, IsAbstract: false } && typeof(T).IsAssignableFrom(type))
             .OrderBy(type => type.FullName, StringComparer.Ordinal);
     }

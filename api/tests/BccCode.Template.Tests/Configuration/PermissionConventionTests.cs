@@ -22,7 +22,7 @@ public sealed class PermissionConventionTests
 
     private static List<Type> EndpointClasses()
     {
-        return typeof(CreateNoteEndpoint).Assembly.GetTypes()
+        return TemplateDomains.Assemblies.SelectMany(a => a.GetTypes())
             .Where(t => t is { IsAbstract: true, IsSealed: true }
                 && t.GetMethods(BindingFlags.Public | BindingFlags.Static).Any(m => m.GetCustomAttributes<WolverineHttpMethodAttribute>().Any()))
             .ToList();
