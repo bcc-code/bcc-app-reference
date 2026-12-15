@@ -5,7 +5,14 @@
   </PropertyGroup>
   <!-- Transitive pins: a package that no project references directly may only be pinned here with a reason that cites the
        advisory (GHSA/CVE id from NU1901-NU1904), bug or version conflict, and names the chain that pulls it in.
-       None at the moment (Aspire 17 requires MessagePack 2.5.307 itself). -->
+       Aspire 17 requires MessagePack 2.5.307 itself. -->
+  <!-- Transitive pin: Microsoft.Bcl.Cryptography 10.0.2 has an advisory (GHSA-jhxf-6qff-p2jg, high; NU1903 is an error here). The chain
+       is Microsoft.IdentityModel.Tokens -> Microsoft.Bcl.Cryptography >= 10.0.2 (the OIDC and JWT packages and OpenIddict take Tokens).
+       10.0.16 is a patched release of the same major version, which Tokens accepts, as in bcc-core. Remove the pin when Tokens
+       requires a patched version. -->
+  <ItemGroup Label="Transitive pins">
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+  </ItemGroup>
   <ItemGroup Label="Critter stack (one Wolverine version)">
     <PackageVersion Include="WolverineFx" Version="6.64.0" />
     <PackageVersion Include="WolverineFx.Http" Version="6.64.0" />
