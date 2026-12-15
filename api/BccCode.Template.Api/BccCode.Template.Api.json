@@ -10,7 +10,6 @@
         "tags": [
           "Admin"
         ],
-        "summary": "GET_api_admin_people",
         "description": "listPeople",
         "operationId": "ListPeople",
         "parameters": [
@@ -44,7 +43,6 @@
         "tags": [
           "Admin"
         ],
-        "summary": "PUT_api_admin_people_personId_admin",
         "description": "grantAdmin",
         "operationId": "GrantAdmin",
         "parameters": [
@@ -81,7 +79,6 @@
         "tags": [
           "Admin"
         ],
-        "summary": "DELETE_api_admin_people_personId_admin",
         "description": "revokeAdmin",
         "operationId": "RevokeAdmin",
         "parameters": [
@@ -130,7 +127,6 @@
         "tags": [
           "Admin"
         ],
-        "summary": "GET_api_admin_stats",
         "description": "getStats",
         "operationId": "GetStats",
         "responses": {
@@ -155,7 +151,6 @@
         "tags": [
           "Users"
         ],
-        "summary": "GET_api_me",
         "description": "getMe",
         "operationId": "GetMe",
         "responses": {
@@ -180,7 +175,6 @@
         "tags": [
           "Notes"
         ],
-        "summary": "POST_api_notes",
         "description": "createNote",
         "operationId": "CreateNote",
         "requestBody": {
@@ -220,7 +214,6 @@
         "tags": [
           "Notes"
         ],
-        "summary": "GET_api_notes",
         "description": "listNotes",
         "operationId": "ListNotes",
         "responses": {
@@ -245,7 +238,6 @@
         "tags": [
           "Notes"
         ],
-        "summary": "GET_api_notes_noteId",
         "description": "getNote",
         "operationId": "GetNote",
         "parameters": [
@@ -284,7 +276,6 @@
         "tags": [
           "Notes"
         ],
-        "summary": "POST_api_notes_noteId_archive",
         "description": "archiveNote",
         "operationId": "ArchiveNote",
         "parameters": [
@@ -336,7 +327,6 @@
         "tags": [
           "Notes"
         ],
-        "summary": "POST_api_notes_noteId_edit",
         "description": "editNote",
         "operationId": "EditNote",
         "parameters": [

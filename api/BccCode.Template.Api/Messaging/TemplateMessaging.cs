@@ -33,8 +33,8 @@ public static class TemplateMessaging
         // the AppHost's schema resource, the test fixture, the deploy) creates the envelope tables, so code that only works because
         // the app built its own tables fails locally too. With None Wolverine only checks that they exist.
         options.AutoBuildMessageStorageOnStartup = AutoCreate.None;
-        // The pass finds stale outbox rows by their timestamp. The index is created by the schema step, never by the app.
-        options.Durability.EnableOutgoingTimestampIndex = true;
+        // The pass finds stale outbox rows by their timestamp. Wolverine 7 always provisions that index
+        // (Durability.AlwaysProvisionOptionalSchemaObjects); the schema step creates it, never the app.
         // Poison messages are moved to wolverine_dead_letters; the durability pass deletes them after a week.
         options.Durability.DeadLetterQueueExpirationEnabled = true;
         options.Durability.DeadLetterQueueExpiration = DeadLetterRetention;

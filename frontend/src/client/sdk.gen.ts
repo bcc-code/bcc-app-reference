@@ -55,8 +55,6 @@ export type Options<
 
 export class AdminClient {
   /**
-   * GET_api_admin_people
-   *
    * listPeople
    */
   public static listPeople<ThrowOnError extends boolean = true>(
@@ -69,8 +67,6 @@ export class AdminClient {
   }
 
   /**
-   * DELETE_api_admin_people_personId_admin
-   *
    * revokeAdmin
    */
   public static revokeAdmin<ThrowOnError extends boolean = true>(
@@ -84,8 +80,6 @@ export class AdminClient {
   }
 
   /**
-   * PUT_api_admin_people_personId_admin
-   *
    * grantAdmin
    */
   public static grantAdmin<ThrowOnError extends boolean = true>(
@@ -99,8 +93,6 @@ export class AdminClient {
   }
 
   /**
-   * GET_api_admin_stats
-   *
    * getStats
    */
   public static getStats<ThrowOnError extends boolean = true>(
@@ -115,8 +107,6 @@ export class AdminClient {
 
 export class UsersClient {
   /**
-   * GET_api_me
-   *
    * getMe
    */
   public static getMe<ThrowOnError extends boolean = true>(
@@ -128,8 +118,6 @@ export class UsersClient {
 
 export class NotesClient {
   /**
-   * GET_api_notes
-   *
    * listNotes
    */
   public static listNotes<ThrowOnError extends boolean = true>(
@@ -142,8 +130,6 @@ export class NotesClient {
   }
 
   /**
-   * POST_api_notes
-   *
    * createNote
    */
   public static createNote<ThrowOnError extends boolean = true>(
@@ -160,8 +146,6 @@ export class NotesClient {
   }
 
   /**
-   * GET_api_notes_noteId
-   *
    * getNote
    */
   public static getNote<ThrowOnError extends boolean = true>(
@@ -174,8 +158,6 @@ export class NotesClient {
   }
 
   /**
-   * POST_api_notes_noteId_archive
-   *
    * archiveNote
    */
   public static archiveNote<ThrowOnError extends boolean = true>(
@@ -194,8 +176,6 @@ export class NotesClient {
   }
 
   /**
-   * POST_api_notes_noteId_edit
-   *
    * editNote
    */
   public static editNote<ThrowOnError extends boolean = true>(

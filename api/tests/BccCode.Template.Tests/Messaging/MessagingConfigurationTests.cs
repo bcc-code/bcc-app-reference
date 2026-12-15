@@ -119,7 +119,7 @@ public sealed class MessagingConfigurationTests
         options.Durability.DeadLetterQueueExpirationEnabled.Should().BeTrue();
         options.Durability.DeadLetterQueueExpiration.Should().Be(TimeSpan.FromDays(7));
         options.DefaultExecutionTimeout.Should().Be(TimeSpan.FromSeconds(60));
-        options.Durability.EnableOutgoingTimestampIndex.Should().BeTrue();
+        options.Durability.AlwaysProvisionOptionalSchemaObjects.Should().BeTrue("it creates the outgoing timestamp index");
     }
 
     [Fact]

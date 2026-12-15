@@ -14,23 +14,21 @@
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup Label="Critter stack (one Wolverine version)">
-    <PackageVersion Include="WolverineFx" Version="6.64.0" />
-    <PackageVersion Include="WolverineFx.Http" Version="6.64.0" />
-    <PackageVersion Include="WolverineFx.Http.FluentValidation" Version="6.64.0" />
-    <PackageVersion Include="WolverineFx.Pubsub" Version="6.64.0" />
-    <PackageVersion Include="WolverineFx.Pubsub.Http" Version="6.64.0" />
-    <PackageVersion Include="WolverineFx.Postgresql" Version="6.64.0" />
-    <PackageVersion Include="WolverineFx.EntityFrameworkCore" Version="6.64.0" />
-    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="6.64.0" />
+    <PackageVersion Include="WolverineFx" Version="7.1.1" />
+    <PackageVersion Include="WolverineFx.Http" Version="7.1.1" />
+    <PackageVersion Include="WolverineFx.Http.FluentValidation" Version="7.1.1" />
+    <PackageVersion Include="WolverineFx.Pubsub" Version="7.1.1" />
+    <PackageVersion Include="WolverineFx.Pubsub.Http" Version="7.1.1" />
+    <PackageVersion Include="WolverineFx.Postgresql" Version="7.1.1" />
+    <PackageVersion Include="WolverineFx.EntityFrameworkCore" Version="7.1.1" />
+    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="7.1.1" />
   </ItemGroup>
-  <!-- why: EF Core stays on 10.0.x. EF Core 11 waits for Npgsql.EntityFrameworkCore.PostgreSQL 11 and EFCore.NamingConventions 11,
-       and WolverineFx.EntityFrameworkCore is built on EF Core 10. -->
   <ItemGroup Label="EF Core (dotnet-ef in .config/dotnet-tools.json is the same version)">
-    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
-    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
-    <PackageVersion Include="Npgsql" Version="10.0.3" />
-    <PackageVersion Include="EFCore.NamingConventions" Version="10.0.1" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+    <PackageVersion Include="Npgsql" Version="11.0.0" />
+    <PackageVersion Include="EFCore.NamingConventions" Version="11.0.0" />
   </ItemGroup>
   <ItemGroup Label="GCP">
     <PackageVersion Include="Google.Cloud.Kms.V1" Version="3.27.0" />
@@ -49,13 +47,13 @@
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.0.0" />
   </ItemGroup>
   <ItemGroup Label="BCC PubSub transport (standard 13, integration events)">
-    <PackageVersion Include="BccCode.PubSub.Wolverine" Version="1.0.49" />
+    <PackageVersion Include="BccCode.PubSub.Wolverine" Version="2.0.0" />
   </ItemGroup>
   <ItemGroup Label="Analyzers">
     <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
   </ItemGroup>
   <ItemGroup Label="OIDC mock (local only)">
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="11.0.1" />
     <PackageVersion Include="OpenIddict.AspNetCore" Version="7.8.0" />
     <PackageVersion Include="OpenIddict.EntityFrameworkCore" Version="7.8.0" />
   </ItemGroup>

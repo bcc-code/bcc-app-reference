@@ -36,6 +36,9 @@ public static class WolverineConfiguration
             options.UseEntityFrameworkCoreTransactions(TransactionMiddlewareMode.Eager);
             options.Policies.AutoApplyTransactions();   // one request, one transaction
             options.UseSystemTextJsonForSerialization();
+            // Wolverine 7 relays the signed-in user's name on every envelope by default; it would write display names into the
+            // outbox and the dead letters (data inventory), so it stays off.
+            options.EnableRelayOfUserName = false;
             // Finds the IValidator<T> implementations by assembly scanning.
             options.UseFluentValidation();
 #if DEBUG
