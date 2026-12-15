@@ -3,7 +3,7 @@
 - Status: Proposed
 - Date: 2026-12-15
 - Drafted with AI assistance; a person must review it before it is accepted.
-- As in BCC Event Planner (`.agents/PROCESSES.md` there) and the BCC system landscape (business processes).
+- As in BCC Event Planner and the BCC system landscape (business processes). How to declare one is the `business-processes` skill.
 
 ## Context
 

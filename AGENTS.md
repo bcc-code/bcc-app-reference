@@ -4,11 +4,6 @@ The guide for agents and developers working in this repository. `CLAUDE.md` is a
 standard 24.1 asks with `@AGENTS.md`, and the same text for a tool that does not follow imports. Keep it lean: link to docs,
 specs and ADRs instead of copying them.
 
-Always read [.agents/MODULES.md](.agents/MODULES.md), and follow it, before adding or changing a module or an area of one, before
-moving code between modules or into the shared project, and whenever you need to know where a file goes. Always read
-[.agents/PROCESSES.md](.agents/PROCESSES.md), and follow it, before reading, adding or changing a business process: a chapter of
-the Event Model, shown on the `/processes` page. Every new endpoint or handler is a step of one.
-
 BCC App Template: a template for new BCC applications. .NET 11 backend (Wolverine.HTTP, EF Core on Postgres), Vue 3 frontend (BCC
 component library, Tailwind 4, TanStack Query, generated Hey API client), orchestrated with .NET Aspire. One sample app, the
 personal Notes, with optimistic concurrency (`version`) and soft removal (archiving); there is no audit trail or history yet
@@ -28,15 +23,15 @@ processes as chapters of Wolverine's Event Model ([ADR 0034](docs/adrs/0034-busi
   authentication (`Auth/`), authorization conventions and the endpoint `Permission` step (`Configuration/`), security headers and CSP,
   the cross-origin check, ProblemDetails, SPA hosting (`Frontend/`), Pub/Sub and BCC PubSub (`Internal/`, `Messaging/`) and
   Wolverine settings. `Configuration/TemplateWeb.cs` is the entry point (ADR 0025).
-- The modules are folders of two domain projects (ADR 0033; read [.agents/MODULES.md](.agents/MODULES.md) first):
+- The modules are folders of two domain projects (ADR 0033; the [`modules`](.claude/skills/modules/SKILL.md) skill):
   `api/BccCode.Template.Domain.Core/` holds `Notes` (the sample), `api/BccCode.Template.Domain.Features/` holds `Access` (who signed
   in, stored roles, the administrators' pages) and `TemplateDomains`, the list of the domain projects. One file per endpoint, in
   `Commands/` or `Queries/` (`Notes/Commands/EditNote.cs` holds `EditNoteEndpoint`), a handler in `Handlers/`, the rest in `Models/`.
   `api/BccCode.Template.Shared/` is what every module may use: the `TemplateDb` context with its migrations (`Persistence/`), which
   knows no module, `Security/`, `Messaging/` and `EventModeling/`. `api/BccCode.Template.TestData/` is the seeder (`SeedingGate`,
   health = seeded, `Seeder:Once`).
-- The business processes are chapters of the Event Model Wolverine derives from the endpoints and handlers (ADR 0034; read
-  [.agents/PROCESSES.md](.agents/PROCESSES.md) first): each module declares its own in `Models/<Module>EventModel.cs`, every rule has
+- The business processes are chapters of the Event Model Wolverine derives from the endpoints and handlers (ADR 0034; the
+  [`business-processes`](.claude/skills/business-processes/SKILL.md) skill): each module declares its own in `Models/<Module>EventModel.cs`, every rule has
   a `[BobcatSpec]` integration test as its example, and `EventModelTests` writes [docs/event-model.md](docs/event-model.md). The
   `/processes` page shows them to administrators.
 - Tests mirror the modules and their areas: unit tests in `api/tests/BccCode.Template.Tests/` (no Docker), integration tests in
@@ -187,11 +182,11 @@ Each rule says why, and which test or guard enforces it (standard 24.3).
   ([ADR 0029](docs/adrs/0029-timeprovider-as-the-clock.md)).
 - **Values are parsed at the boundary**: `NoteContent.TryParse` in `Validate` turns raw strings into value types or a 400 `DomainError`;
   `Post` gets the parsed value from `NoteContent.Parse`.
-- **The code is modules (ADR 0033, [.agents/MODULES.md](.agents/MODULES.md)).** A module uses only the modules below it, only the
+- **The code is modules (ADR 0033, the [`modules`](.claude/skills/modules/SKILL.md) skill).** A module uses only the modules below it, only the
   owner writes its tables, and each module's tables are in its own Postgres schema (`ModulesTests`); a file is in `Commands/`,
   `Queries/`, `Handlers/` or `Models/` by what it holds, in the module's one namespace (`ModulesLayoutTests`). News for a module above
   is a message: an event is the sender's, a command the receiver's.
-- **Every endpoint and handler is a step of a business process** (ADR 0034, [.agents/PROCESSES.md](.agents/PROCESSES.md)), declared
+- **Every endpoint and handler is a step of a business process** (ADR 0034, the [`business-processes`](.claude/skills/business-processes/SKILL.md) skill), declared
   in its module's `Models/<Module>EventModel.cs` in the same change, and every rule has a `[BobcatSpec]` example. `EventModelTests`
   fails otherwise and rewrites `docs/event-model.md`; commit it.
 - **The schema never changes at API startup.** The `schema` resource runs `jasper db-apply` locally, a deploy step in GCP (standard 12);
@@ -319,6 +314,8 @@ Project skills are in `.claude/skills/` and agents in `.claude/agents/`.
 |---|---|
 | `bcc-standards` (skill) | Writing or changing code, config, CI, infra or docs, adding an endpoint, slice, migration, test or workflow, or checking whether something follows the BCC standards. |
 | `standards-reviewer` (agent) | Reviewing the current diff or a path against the standards. Read-only. Returns findings by severity with file:line and rule id. |
+| `modules` | Adding or moving an endpoint, handler, entity, message, test or page; adding an area or a module; a table's schema; where a file goes. The rules between modules (ADR 0033). |
+| `business-processes` | Adding, renaming or removing an endpoint or a handler (each is a step of a business process), a rule or its `[BobcatSpec]` example, `docs/event-model.md`, the `/processes` page (ADR 0034). |
 | `wolverine` | Writing or reviewing a handler, endpoint, message, middleware, error policy or messaging configuration. |
 | `aspire`, `aspire-orchestration`, `aspire-monitoring`, `dotnet-inspect` | Generated by `aspire agent init` (see Commands); do not edit by hand. AppHost and CLI, starting and stopping the app (`--isolated` runs), resource state, logs and traces, and looking up .NET package and API facts. |
 | `playwright-cli` | Driving a browser from the command line for checks, tests and captures. |

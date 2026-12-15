@@ -19,4 +19,4 @@ The administrators' overview (`/api/admin/stats`): how many notes there are, act
 ## BusinessProcesses
 
 The business processes of every module (`/api/admin/business-processes`), as Wolverine's Event Model has them, with the examples
-`EventModelTests` writes to `business-process-examples.json`, for the `/processes` page ([.agents/PROCESSES.md](../../../.agents/PROCESSES.md)).
+`EventModelTests` writes to `business-process-examples.json`, for the `/processes` page (the [`business-processes`](../../../.claude/skills/business-processes/SKILL.md) skill).

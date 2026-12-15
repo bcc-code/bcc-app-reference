@@ -12,11 +12,11 @@ bcc-privacy and bcc-vote. One sample app, personal notes, shows every layer end 
   default-deny authorization with an anonymous-route allowlist and a `Permission` step per endpoint, cross-origin protection instead of
   CSRF tokens, security headers and nonce CSP.
 - **Modules**: a modular monolith as in bcc-core and BCC Event Planner: Shared, Domain.Core and Domain.Features projects, a folder
-  and a Postgres schema per module, and tests that keep the modules apart ([.agents/MODULES.md](.agents/MODULES.md)).
+  and a Postgres schema per module, and tests that keep the modules apart (the [`modules`](.claude/skills/modules/SKILL.md) skill).
 - **Sample module**: personal notes as vertical slices with value types, typed ProblemDetails, optimistic concurrency, ownership checks
   (403 and 404) and soft removal (archiving). An audit trail and history are not part of the template yet.
 - **Business processes**: chapters of Wolverine's Event Model, with an example test for every rule, shown on `/processes`
-  ([.agents/PROCESSES.md](.agents/PROCESSES.md)).
+  (the [`business-processes`](.claude/skills/business-processes/SKILL.md) skill).
 - **Quality guards**: warnings as errors, banned APIs at compile time, central package management with lock files, architecture tests,
   endpoint policy sweep, OpenAPI and client drift checks, i18n completeness, axe in the E2E tests.
 - **CI/CD**: one `ci` check (backend, integration, E2E on the AppHost, codegen and image, contracts, frontend, infra, C4, gitleaks,
@@ -24,7 +24,7 @@ bcc-privacy and bcc-vote. One sample app, personal notes, shows every layer end 
 - **Infrastructure**: Terraform for Cloud Run behind the platform gateway, shared Cloud SQL with IAM authentication, Pub/Sub, KMS,
   telemetry to the BCC collector, monitoring alerts with runbooks.
 - **Docs**: ADRs, C4 diagrams, runbooks, data inventory, tech-debt folder, Diátaxis stubs.
-- **Agent tooling**: `AGENTS.md` and the guides in `.agents/`, the `bcc-standards` skill and `standards-reviewer` agent, Aspire MCP and skills for Aspire,
+- **Agent tooling**: `AGENTS.md`, the `modules`, `business-processes` and `bcc-standards` skills and `standards-reviewer` agent, Aspire MCP and skills for Aspire,
   Wolverine, relational slices, screenshots, PRs, permission tests, user docs and ClickUp.
 
 ## Create a new app
@@ -45,7 +45,7 @@ bcc-privacy and bcc-vote. One sample app, personal notes, shows every layer end 
 4. Set up the repository settings in [docs/development/repository-settings.md](docs/development/repository-settings.md).
 5. Replace the Notes sample with the first real module (`Domain.Core/Notes/` is the pattern: an entity with `version`, one file per
    endpoint in `Commands/` or `Queries/`, its schema in `Models/NotesDb.cs`, its business processes in `Models/NotesEventModel.cs`;
-   [.agents/MODULES.md](.agents/MODULES.md) has the steps), and review
+   the `modules` skill has the steps), and review
    [the data inventory](docs/data-protection/data-inventory.md).
 
 ## Prerequisites

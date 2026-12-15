@@ -3,7 +3,7 @@
 Domain data is relational: ordinary tables in Postgres through EF Core. The model is `TemplateDb` in
 `api/BccCode.Template.Shared/Persistence/`; migrations are in `api/BccCode.Template.Shared/Persistence/Migrations/`. `TemplateDb`
 knows no module: it builds its model from the domain projects' entity configurations, and a module reaches its tables through the
-extension properties in its `Models/<Module>Db.cs` ([MODULES.md](../../.agents/MODULES.md#the-tables)).
+extension properties in its `Models/<Module>Db.cs` (the `modules` skill, [tables and schemas](../../.claude/skills/modules/references/tables-and-schemas.md)).
 
 ## Schemas
 

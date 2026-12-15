@@ -7,7 +7,7 @@ import { businessProcessesQueries } from './queries'
 
 const { t } = useI18n()
 const { data, error, isPending } = useQuery(businessProcessesQueries.list())
-// The owning module is the module of the step that starts it (.agents/PROCESSES.md), which the API lists first.
+// The owning module is the module of the step that starts it (the business-processes skill), which the API lists first.
 const rows = computed(() =>
   (data.value?.businessProcesses ?? [])
     .map((process) => ({ ...process, module: process.steps[0]?.module ?? '' }))
