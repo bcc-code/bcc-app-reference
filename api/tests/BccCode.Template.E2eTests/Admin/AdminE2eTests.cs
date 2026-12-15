@@ -18,6 +18,22 @@ public sealed class AdminE2eTests(AspireManager aspire) : E2eTest(aspire)
     }
 
     [Fact]
+    public async Task Given_an_admin_when_opening_the_business_processes_then_each_is_listed_and_one_shows_its_steps_rules_and_examples()
+    {
+        var page = await NewSignedInPageAsync(Persona.Admin, "/processes");
+
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = "Business processes", Level = 1 })).ToBeVisibleAsync();
+        await Accessibility.AssertNoViolationsAsync(page, "business processes");
+
+        await page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Take the administrator role from someone" }).ClickAsync();
+
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = "Take the administrator role from someone", Level = 1 })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByTestId("diagram")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Listitem).Filter(new LocatorFilterOptions { HasText = "An administrator cannot take the role from themselves" })).ToBeVisibleAsync();
+        await Accessibility.AssertNoViolationsAsync(page, "a business process");
+    }
+
+    [Fact]
     public async Task Given_an_admin_without_a_second_factor_when_signing_in_then_the_browser_ends_on_the_second_factor_page_without_a_session()
     {
         var page = await NewPageAsync();
