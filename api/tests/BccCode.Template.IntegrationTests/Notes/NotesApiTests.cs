@@ -1,9 +1,7 @@
-using AwesomeAssertions.Equivalency;
 using BccCode.Template.Access;
 using BccCode.Template.IntegrationTests.Infrastructure;
 using BccCode.Template.Notes;
 using BccCode.Template.Persistence;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,32 +11,8 @@ using Npgsql;
 namespace BccCode.Template.IntegrationTests.Notes;
 
 /// <summary>The notes contract, through the real host and a real Postgres. Each test uses users of its own.</summary>
-public class NotesApiTests(AppFixture fixture) : AppTest(fixture)
+public class NotesApiTests(AppFixture fixture) : NotesTest(fixture)
 {
-    // A write returns the clock's time to 100 ns; Postgres stores microseconds, so a later read can be up to 1 µs earlier.
-    private static EquivalencyOptions<T> StoredTimes<T>(EquivalencyOptions<T> options)
-    {
-        return options
-            .Using<DateTimeOffset>(ctx => ctx.Subject.Should().BeCloseTo(ctx.Expectation, TimeSpan.FromMicroseconds(1)))
-            .WhenTypeIs<DateTimeOffset>();
-    }
-
-    private async Task<CreateNoteResponse> CreateAsync(TestUser user, string title = "Title", string body = "Body")
-    {
-        var result = await Host.Scenario(s =>
-        {
-            s.As(user);
-            s.Post.Json(new CreateNoteRequest(title, body)).ToUrl("/api/notes");
-            s.StatusCodeShouldBe(201);
-        });
-        return (await result.ReadAsJsonAsync<CreateNoteResponse>())!;
-    }
-
-    private static async Task<ProblemDetails> ProblemAsync(IScenarioResult result)
-    {
-        return (await result.ReadAsJsonAsync<ProblemDetails>())!;
-    }
-
     [Fact]
     public async Task Creating_a_note_answers_201_with_a_location_and_the_note()
     {
@@ -103,45 +77,6 @@ public class NotesApiTests(AppFixture fixture) : AppTest(fixture)
 
         (await foreign.ReadAsTextAsync()).Should().BeEmpty("a 403 says all there is in its status (standard 09.10)");
         (await missing.ReadAsTextAsync()).Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task An_edit_changes_the_note_and_moves_the_version_on()
-    {
-        var user = TestUser.New();
-        var note = await CreateAsync(user, "Old", "Old body");
-
-        var result = await Host.Scenario(s =>
-        {
-            s.As(user);
-            s.Post.Json(new EditNoteRequest("New", "New body", note.Version)).ToUrl($"/api/notes/{note.Id}/edit");
-            s.StatusCodeShouldBeOk();
-        });
-
-        var edited = (await result.ReadAsJsonAsync<EditNoteResponse>())!;
-        edited.Should().Match<EditNoteResponse>(n => n.Title == "New" && n.Body == "New body" && n.Version == 2);
-        edited.CreatedAt.Should().BeCloseTo(note.CreatedAt, TimeSpan.FromMicroseconds(1));
-        var read = await Host.Scenario(s => { s.As(user); s.Get.Url($"/api/notes/{note.Id}"); });
-        (await read.ReadAsJsonAsync<GetNoteResponse>()).Should().BeEquivalentTo(edited, StoredTimes);
-    }
-
-    [Fact]
-    public async Task An_edit_of_a_stale_version_answers_409_and_changes_nothing()
-    {
-        var user = TestUser.New();
-        var note = await CreateAsync(user, "Mine");
-        await Host.Scenario(s => { s.As(user); s.Post.Json(new EditNoteRequest("Newer", "", note.Version)).ToUrl($"/api/notes/{note.Id}/edit"); });
-
-        var stale = await Host.Scenario(s =>
-        {
-            s.As(user);
-            s.Post.Json(new EditNoteRequest("Lost update", "", note.Version)).ToUrl($"/api/notes/{note.Id}/edit");
-            s.StatusCodeShouldBe(409);
-        });
-
-        (await ProblemAsync(stale)).Extensions["key"]!.ToString().Should().Be("errors.note.staleVersion");
-        var read = await Host.Scenario(s => { s.As(user); s.Get.Url($"/api/notes/{note.Id}"); });
-        (await read.ReadAsJsonAsync<GetNoteResponse>())!.Title.Should().Be("Newer");
     }
 
     /// <summary>

@@ -1,0 +1,49 @@
+// The examples of each business process: the [BobcatSpec] integration tests, with the slice each specifies, the rule it
+// claims and its Given/When/Then comments. Written by EventModelTests, which fails until it is committed; do not edit it
+// by hand. The app builds the rest of each business process from its own code on the first request
+// (ListBusinessProcessesEndpoint) and joins these on, as the tests are not part of the app.
+{
+  "Edit a note": [
+    {
+      "example": "An edit of a version someone has changed since changes nothing",
+      "slice": "EditNoteRequest",
+      "rule": "An edit of an older version than the stored one changes nothing",
+      "steps": [
+        "Given a note that was changed after the owner read it",
+        "When the owner saves an edit of the version they read",
+        "Then the edit is refused, with the message to reload, and the note keeps the newer change"
+      ]
+    },
+    {
+      "example": "The owner changes a note and its version moves on",
+      "slice": "EditNoteRequest",
+      "steps": [
+        "Given a note of the owner's, at version 1",
+        "When the owner changes its title and text",
+        "Then the note has the new title and text, at version 2"
+      ]
+    }
+  ],
+  "Take the administrator role from someone": [
+    {
+      "example": "An administrator who takes the role from themselves is refused",
+      "slice": "DELETE /api/admin/people/{personId}/admin",
+      "rule": "An administrator cannot take the role from themselves",
+      "steps": [
+        "Given an administrator with a stored grant of the role",
+        "When the administrator takes the role from themselves",
+        "Then it is refused, with the message why, and the administrator keeps the role"
+      ]
+    },
+    {
+      "example": "The role is taken and the persons sessions end but the administrators do not",
+      "slice": "DELETE /api/admin/people/{personId}/admin",
+      "rule": "The person's sessions end with the role",
+      "steps": [
+        "Given an administrator, and a person who is an administrator and signed in",
+        "When the administrator takes the role from the person",
+        "Then the person is signed out and no longer an administrator, and the administrator is still signed in"
+      ]
+    }
+  ]
+}

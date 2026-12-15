@@ -6,6 +6,9 @@ import type {
   DeleteApiAdminPeopleByPersonIdAdminData,
   DeleteApiAdminPeopleByPersonIdAdminErrors,
   DeleteApiAdminPeopleByPersonIdAdminResponses,
+  GetApiAdminBusinessProcessesData,
+  GetApiAdminBusinessProcessesErrors,
+  GetApiAdminBusinessProcessesResponses,
   GetApiAdminPeopleData,
   GetApiAdminPeopleErrors,
   GetApiAdminPeopleResponses,
@@ -54,6 +57,19 @@ export type Options<
 }
 
 export class AccessClient {
+  /**
+   * listBusinessProcesses
+   */
+  public static listBusinessProcesses<ThrowOnError extends boolean = true>(
+    options?: Options<GetApiAdminBusinessProcessesData, ThrowOnError>,
+  ): RequestResult<GetApiAdminBusinessProcessesResponses, GetApiAdminBusinessProcessesErrors, ThrowOnError> {
+    return (options?.client ?? client).get<
+      GetApiAdminBusinessProcessesResponses,
+      GetApiAdminBusinessProcessesErrors,
+      ThrowOnError
+    >({ url: '/api/admin/business-processes', ...options })
+  }
+
   /**
    * listPeople
    */

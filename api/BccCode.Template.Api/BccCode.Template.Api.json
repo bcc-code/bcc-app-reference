@@ -5,6 +5,30 @@
     "version": "v1"
   },
   "paths": {
+    "/api/admin/business-processes": {
+      "get": {
+        "tags": [
+          "Access"
+        ],
+        "description": "listBusinessProcesses",
+        "operationId": "ListBusinessProcesses",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListBusinessProcessesResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/admin/people": {
       "get": {
         "tags": [
@@ -406,6 +430,44 @@
           }
         }
       },
+      "BusinessProcessItem": {
+        "required": [
+          "id",
+          "name",
+          "owner",
+          "version",
+          "steps",
+          "links"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StepItem"
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkItem"
+            }
+          }
+        },
+        "description": "A business process: a chapter of the Event Model, the role in BCC that owns it, and the slices in it as its steps.\n`id` is its name for an address (`edit-a-note`). `version` is the start of a hash of the rest but the\ncode's paths: it changes exactly when what the business process says changes, and not when a file moves, so an approval can name the version it approved. The steps\ncome in the order of the links between them, which the Event Model has from the code."
+      },
       "CreateNoteRequest": {
         "required": [
           "title",
@@ -516,6 +578,25 @@
           }
         }
       },
+      "ExampleItem": {
+        "required": [
+          "name",
+          "steps"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "An example: a specification by its scenario's name, with its steps as the test writes them (`Given a note…`)."
+      },
       "GetMeResponse": {
         "required": [
           "displayName",
@@ -583,6 +664,40 @@
           "archivedNotes": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "LinkItem": {
+        "required": [
+          "from",
+          "to",
+          "via"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "via": {
+            "type": "string"
+          }
+        },
+        "description": "One step leads to the next: the Event Model's link between their slices, by the message that passes (`via`)."
+      },
+      "ListBusinessProcessesResponse": {
+        "required": [
+          "businessProcesses"
+        ],
+        "type": "object",
+        "properties": {
+          "businessProcesses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BusinessProcessItem"
+            }
           }
         }
       },
@@ -718,6 +833,89 @@
             ]
           }
         }
+      },
+      "RuleItem": {
+        "required": [
+          "text",
+          "examples"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExampleItem"
+            }
+          }
+        }
+      },
+      "StepItem": {
+        "required": [
+          "name",
+          "module",
+          "trigger",
+          "actor",
+          "screen",
+          "code",
+          "publishes",
+          "rules",
+          "examples"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "module": {
+            "type": "string"
+          },
+          "trigger": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "actor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "screen": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "publishes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleItem"
+            }
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExampleItem"
+            }
+          }
+        },
+        "description": "A step: its slice's name, the module whose code takes it (its domain in the Event Model), what starts it, the role that takes\nit (null for the system), the screen it is taken from, the code that\ndoes it by its module (`Notes/EditNote`), the messages it publishes, its rules with the\nexamples of each, and the examples that claim no rule."
       }
     }
   },

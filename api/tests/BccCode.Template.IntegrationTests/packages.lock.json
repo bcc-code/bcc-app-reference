@@ -20,6 +20,23 @@
         "resolved": "9.6.0",
         "contentHash": "8kdtgI+tZIgP46ncnk650/dU4JSrn+n2Dkic8FvjIFn72P6Nv1Afyr5F8F3PsokHg1GBSBVo1/Z+eZOrU5esSA=="
       },
+      "Bobcat.Generators": {
+        "type": "Direct",
+        "requested": "[1.3.8, )",
+        "resolved": "1.3.8",
+        "contentHash": "Q+BeXdgGGIFrA/U5fk581+/dHFl4cxTQBl0orDTFXCWtQVfIUiMzRWMUuXCitLje66qAJSUzwMI4ylCIfFfZzA=="
+      },
+      "Bobcat.Xunit": {
+        "type": "Direct",
+        "requested": "[1.3.8, )",
+        "resolved": "1.3.8",
+        "contentHash": "oHjnQ/rgziYQO4k0wmQ2uRKcDKGAicH9OE6PBHU2N2G1bUs7D9Q6bslVGnzYhInrCiOHAxHSB9H+bVSXw3KXQQ==",
+        "dependencies": {
+          "Bobcat": "1.3.8",
+          "Microsoft.Testing.Platform": "2.5.1",
+          "xunit.v3.extensibility.core": "4.0.2"
+        }
+      },
       "Microsoft.Extensions.TimeProvider.Testing": {
         "type": "Direct",
         "requested": "[11.0.0, )",
@@ -140,6 +157,14 @@
         "dependencies": {
           "Google.Cloud.Tasks.V2": "3.7.0",
           "Newtonsoft.Json": "13.0.4"
+        }
+      },
+      "Bobcat": {
+        "type": "Transitive",
+        "resolved": "1.3.8",
+        "contentHash": "s8zcJXx8WszYYV3nNa3XZX/vIe+koB47GsrQqNnCv3mSYgefYT5oRbmsDgwug0lguBYYjPS7FTNaCcFgXkhafA==",
+        "dependencies": {
+          "Spectre.Console": "0.55.0"
         }
       },
       "BouncyCastle.Cryptography": {

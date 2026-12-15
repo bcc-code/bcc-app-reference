@@ -2,69 +2,12 @@ using BccCode.Template.Access;
 using BccCode.Template.Api.Auth;
 using BccCode.Template.IntegrationTests.Infrastructure;
 using BccCode.Template.Security;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace BccCode.Template.IntegrationTests.Access.People;
 
 /// <summary>The people list and the grant and revoke of the admin role (ADR 0031), through the real host and Postgres.</summary>
-public class AdminPeopleApiTests(AppFixture fixture) : AppTest(fixture)
+public class AdminPeopleApiTests(AppFixture fixture) : AdminPeopleTest(fixture)
 {
-    private static CancellationToken Ct => TestContext.Current.CancellationToken;
-
-    private SignInPeople SignIns => Host.Services.GetRequiredService<SignInPeople>();
-
-    // A Signon person whose session (sub = person id, iss = the test issuer) is the one TestSessions makes, so a revoke finds it.
-    private Task<SignedInPerson> SignedInAsync(TestUser user)
-    {
-        return SignIns.RecordAsync(new SignInRequest(AuthProviders.BccSignon, TestOidc.Issuer, user.PersonId.ToString(), user.Name, user.PersonId, user.PersonId.ToString()), Ct);
-    }
-
-    private async Task<(TestUser Admin, TestUser Target)> AdminAndTargetAsync(string targetName = "Target Person")
-    {
-        var admin = TestUser.New("Admin Caller", "admin");
-        var target = TestUser.New(targetName);
-        await SignedInAsync(admin);
-        await SignedInAsync(target);
-        return (admin, target);
-    }
-
-    private Task<IScenarioResult> SendAsync(TestUser caller, HttpMethod method, string url, int status)
-    {
-        return Host.Scenario(s =>
-        {
-            s.As(caller);
-            if (method == HttpMethod.Put) s.Put.Url(url);
-            else if (method == HttpMethod.Delete) s.Delete.Url(url);
-            else s.Get.Url(url);
-            s.StatusCodeShouldBe(status);
-        });
-    }
-
-    private async Task<IReadOnlyList<PersonItem>> ListAsync(TestUser caller, string query = "")
-    {
-        var result = await SendAsync(caller, HttpMethod.Get, "/api/admin/people" + query, 200);
-        return (await result.ReadAsJsonAsync<ListPeopleResponse>())!.People;
-    }
-
-    private static string AdminUrl(Guid personId)
-    {
-        return $"/api/admin/people/{personId}/admin";
-    }
-
-    private async Task<RoleGrant?> GrantOfAsync(Guid personId)
-    {
-        await using var db = Fixture.NewDb();
-        return await db.RoleGrants.AsNoTracking().SingleOrDefaultAsync(g => g.PersonId == personId, Ct);
-    }
-
-    private async Task<int> GrantCountAsync()
-    {
-        await using var db = Fixture.NewDb();
-        return await db.RoleGrants.CountAsync(Ct);
-    }
-
     [Fact]
     public async Task The_list_shows_the_people_who_signed_in_by_name_with_their_provider_and_whether_they_are_administrators()
     {
@@ -127,24 +70,6 @@ public class AdminPeopleApiTests(AppFixture fixture) : AppTest(fixture)
     }
 
     [Fact]
-    public async Task A_revoke_flips_the_flag_ends_the_targets_sessions_and_leaves_the_callers_alone()
-    {
-        var (admin, target) = await AdminAndTargetAsync();
-        await SendAsync(admin, HttpMethod.Put, AdminUrl(target.PersonId), 204);
-        var targetCookie = await TestSessions.CreateAsync(Host, target);
-        await Host.Scenario(s => { s.WithRequestHeader("Cookie", targetCookie); s.Get.Url("/api/me"); s.StatusCodeShouldBeOk(); });
-
-        await SendAsync(admin, HttpMethod.Delete, AdminUrl(target.PersonId), 204);
-
-        await Host.Scenario(s => { s.WithRequestHeader("Cookie", targetCookie); s.Get.Url("/api/me"); s.StatusCodeShouldBe(401); });
-        await SendAsync(admin, HttpMethod.Get, "/api/me", 200);
-        (await ListAsync(admin)).Single(p => p.PersonId == target.PersonId).IsAdmin.Should().BeFalse();
-        var grant = await GrantOfAsync(target.PersonId);
-        (grant!.RevokedBy, grant.RevokedAt is not null, grant.Version).Should().Be((admin.PersonId, true, 2));
-        (await SignedInAsync(target)).Roles.Should().BeEmpty();
-    }
-
-    [Fact]
     public async Task A_revoked_person_can_be_granted_again()
     {
         var (admin, target) = await AdminAndTargetAsync();
@@ -184,20 +109,6 @@ public class AdminPeopleApiTests(AppFixture fixture) : AppTest(fixture)
         }
 
         (await GrantCountAsync()).Should().Be(0);
-    }
-
-    [Fact]
-    public async Task Revoking_yourself_is_a_400_with_a_key_and_changes_nothing()
-    {
-        var (admin, _) = await AdminAndTargetAsync();
-        await SendAsync(admin, HttpMethod.Put, AdminUrl(admin.PersonId), 204);
-
-        var result = await SendAsync(admin, HttpMethod.Delete, AdminUrl(admin.PersonId), 400);
-
-        var problem = (await result.ReadAsJsonAsync<ProblemDetails>())!;
-        problem.Extensions["key"]!.ToString().Should().Be("errors.admin.cannotRevokeSelf");
-        (await GrantOfAsync(admin.PersonId))!.RevokedAt.Should().BeNull();
-        await SendAsync(admin, HttpMethod.Get, "/api/me", 200);
     }
 
     [Fact]

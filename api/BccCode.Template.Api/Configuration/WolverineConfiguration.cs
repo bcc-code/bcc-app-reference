@@ -1,6 +1,7 @@
 using BccCode.Template.Api.Messaging;
 using JasperFx;
 using JasperFx.CodeGeneration;
+using JasperFx.Events.EventModeling;
 using Wolverine;
 using Wolverine.EntityFrameworkCore;
 using Wolverine.FluentValidation;
@@ -61,6 +62,8 @@ public static class WolverineConfiguration
         });
 
         builder.Services.AddWolverineHttp();
+        // What the code cannot say about the Event Model Wolverine derives: each module's Models/<Module>EventModel.cs (ADR 0034).
+        foreach (var domain in TemplateDomains.Assemblies) builder.Services.AddEventModelsFromAssembly(domain);
         // After Wolverine's own hosted service, so the runtime is started when the listeners are. The schema step, codegen and openapi
         // serve nothing.
         if (BccPubSubSettings.Enabled(builder.Configuration) && !CodeGeneration.IsJasperFxCommand())

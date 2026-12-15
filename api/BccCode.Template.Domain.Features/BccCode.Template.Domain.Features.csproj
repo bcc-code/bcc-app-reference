@@ -3,6 +3,10 @@
        ModulesTests. -->
   <Import Project="..\Domain.props" />
   <ItemGroup>
+    <!-- Written by EventModelTests; ListBusinessProcessesEndpoint joins it onto the Event Model (ADR 0034). -->
+    <EmbeddedResource Include="Access/BusinessProcesses/business-process-examples.json" LogicalName="business-process-examples.json" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\BccCode.Template.Shared\BccCode.Template.Shared.csproj" />
     <ProjectReference Include="..\BccCode.Template.Domain.Core\BccCode.Template.Domain.Core.csproj" />
   </ItemGroup>

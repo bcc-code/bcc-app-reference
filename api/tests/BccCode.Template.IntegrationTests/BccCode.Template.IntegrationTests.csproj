@@ -2,6 +2,8 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
+    <!-- The tests run on Microsoft.Testing.Platform (global.json), not through the IDE test SDK Bobcat warns about. -->
+    <BobcatSuppressTestSdkWarning>true</BobcatSuppressTestSdkWarning>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
@@ -12,6 +14,9 @@
     <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="OpenTelemetry.Exporter.InMemory" />
+    <!-- The [BobcatSpec] tests are the examples of the business processes' rules (ADR 0034). -->
+    <PackageReference Include="Bobcat.Xunit" />
+    <PackageReference Include="Bobcat.Generators" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

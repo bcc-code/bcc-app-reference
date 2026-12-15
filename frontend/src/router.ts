@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/vue-query'
 import { createRouter, createWebHistory, type RouterHistory } from 'vue-router'
-import { mayOpenStats } from '@/modules/access/rules'
+import { mayOpenBusinessProcesses, mayOpenStats } from '@/modules/access/rules'
 import type { GetMeResponse } from '@/client'
 import { queryClient as sharedQueryClient } from '@/queryClient'
 import { usersQueries } from '@/modules/access/users/queries'
@@ -26,6 +26,17 @@ export function createAppRouter(queryClient: QueryClient = sharedQueryClient, hi
       { path: '/notes/new', component: () => import('@/modules/notes/NoteCreatePage.vue') },
       { path: '/notes/:noteId/edit', component: () => import('@/modules/notes/NoteEditPage.vue'), props: true },
       { path: '/admin/stats', component: () => import('@/modules/access/stats/StatsPage.vue'), meta: { allowed: mayOpenStats } },
+      {
+        path: '/processes',
+        component: () => import('@/modules/access/businessProcesses/BusinessProcessesPage.vue'),
+        meta: { allowed: mayOpenBusinessProcesses },
+      },
+      {
+        path: '/processes/:id',
+        component: () => import('@/modules/access/businessProcesses/BusinessProcessPage.vue'),
+        props: true,
+        meta: { allowed: mayOpenBusinessProcesses },
+      },
       { path: '/no-access', name: 'no-access', component: () => import('@/components/NoAccessPage.vue') },
       { path: '/:pathMatch(.*)*', component: () => import('@/components/NotFoundPage.vue') },
     ],

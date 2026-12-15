@@ -11,6 +11,21 @@ export type ArchiveNoteRequest = {
   version: number
 }
 
+/**
+ * A business process: a chapter of the Event Model, the role in BCC that owns it, and the slices in it as its steps.
+ * `id` is its name for an address (`edit-a-note`). `version` is the start of a hash of the rest but the
+ * code's paths: it changes exactly when what the business process says changes, and not when a file moves, so an approval can name the version it approved. The steps
+ * come in the order of the links between them, which the Event Model has from the code.
+ */
+export type BusinessProcessItem = {
+  id: string
+  name: string
+  owner: string
+  version: string
+  steps: Array<StepItem>
+  links: Array<LinkItem>
+}
+
 export type CreateNoteRequest = {
   /**
    * 1 to 200 characters, trimmed.
@@ -55,6 +70,14 @@ export type EditNoteResponse = {
   version: number
 }
 
+/**
+ * An example: a specification by its scenario's name, with its steps as the test writes them (`Given a note…`).
+ */
+export type ExampleItem = {
+  name: string
+  steps: Array<string>
+}
+
 export type GetMeResponse = {
   displayName: string
   roles: Array<string>
@@ -72,6 +95,19 @@ export type GetNoteResponse = {
 export type GetStatsResponse = {
   activeNotes: number
   archivedNotes: number
+}
+
+/**
+ * One step leads to the next: the Event Model's link between their slices, by the message that passes (`via`).
+ */
+export type LinkItem = {
+  from: string
+  to: string
+  via: string
+}
+
+export type ListBusinessProcessesResponse = {
+  businessProcesses: Array<BusinessProcessItem>
 }
 
 export type ListNotesResponse = {
@@ -121,6 +157,53 @@ export type ProblemDetails = {
   detail?: null | string
   instance?: null | string
 }
+
+export type RuleItem = {
+  text: string
+  examples: Array<ExampleItem>
+}
+
+/**
+ * A step: its slice's name, the module whose code takes it (its domain in the Event Model), what starts it, the role that takes
+ * it (null for the system), the screen it is taken from, the code that
+ * does it by its module (`Notes/EditNote`), the messages it publishes, its rules with the
+ * examples of each, and the examples that claim no rule.
+ */
+export type StepItem = {
+  name: string
+  module: string
+  trigger: null | string
+  actor: null | string
+  screen: null | string
+  code: null | string
+  publishes: Array<string>
+  rules: Array<RuleItem>
+  examples: Array<ExampleItem>
+}
+
+export type GetApiAdminBusinessProcessesData = {
+  body?: never
+  path?: never
+  query?: never
+  url: '/api/admin/business-processes'
+}
+
+export type GetApiAdminBusinessProcessesErrors = {
+  /**
+   * Not Found
+   */
+  404: unknown
+}
+
+export type GetApiAdminBusinessProcessesResponses = {
+  /**
+   * OK
+   */
+  200: ListBusinessProcessesResponse
+}
+
+export type GetApiAdminBusinessProcessesResponse =
+  GetApiAdminBusinessProcessesResponses[keyof GetApiAdminBusinessProcessesResponses]
 
 export type GetApiAdminPeopleData = {
   body?: never

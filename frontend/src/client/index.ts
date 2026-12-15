@@ -3,6 +3,7 @@
 export { AccessClient, NotesClient, type Options } from './sdk.gen'
 export type {
   ArchiveNoteRequest,
+  BusinessProcessItem,
   ClientOptions,
   CreateNoteRequest,
   CreateNoteResponse,
@@ -13,6 +14,11 @@ export type {
   DeleteApiAdminPeopleByPersonIdAdminResponses,
   EditNoteRequest,
   EditNoteResponse,
+  ExampleItem,
+  GetApiAdminBusinessProcessesData,
+  GetApiAdminBusinessProcessesErrors,
+  GetApiAdminBusinessProcessesResponse,
+  GetApiAdminBusinessProcessesResponses,
   GetApiAdminPeopleData,
   GetApiAdminPeopleErrors,
   GetApiAdminPeopleResponse,
@@ -36,6 +42,8 @@ export type {
   GetMeResponse,
   GetNoteResponse,
   GetStatsResponse,
+  LinkItem,
+  ListBusinessProcessesResponse,
   ListNotesResponse,
   ListPeopleResponse,
   NoteItem,
@@ -61,4 +69,6 @@ export type {
   PutApiAdminPeopleByPersonIdAdminErrors,
   PutApiAdminPeopleByPersonIdAdminResponse,
   PutApiAdminPeopleByPersonIdAdminResponses,
+  RuleItem,
+  StepItem,
 } from './types.gen'
