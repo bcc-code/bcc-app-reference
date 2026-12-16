@@ -44,12 +44,15 @@ Most of these ADRs are adapted from the BCC A-team application (bcc-ateam). The 
 | [0022](0022-default-deny-authorization-and-request-hardening.md) | Default-deny authorization, cross-origin checks and no CORS | Proposed |
 | [0023](0023-pubsub-for-internal-messages-and-bcc-pubsub-for-events.md) | Google Pub/Sub for internal messages, BCC PubSub for integration events, with a local inbox toggle | Proposed |
 | [0024](0024-wolverine-serverless-with-outbox-and-pubsub-push.md) | Wolverine ServerlessWithOutbox with Pub/Sub push | Proposed |
-| [0025](0025-one-feature-project-with-a-host-only-api.md) | One feature project, with host-only infrastructure in the API | Proposed |
+| [0025](0025-one-feature-project-with-a-host-only-api.md) | One feature project, with host-only infrastructure in the API | Superseded by [0033](0033-modules-in-domain-projects-with-a-schema-each.md) |
 | [0026](0026-telemetry-export-through-the-bcc-monitoring-collector.md) | Telemetry export through the BCC monitoring collector, best effort under request-based billing | Proposed |
 | [0027](0027-pr-previews-in-a-preview-project.md) | PR previews run in a preview project, one Postgres schema per PR | Proposed |
 | [0029](0029-timeprovider-as-the-clock.md) | TimeProvider as the clock | Proposed |
 | [0030](0030-fewer-ci-jobs-to-cut-billed-minutes.md) | Fewer CI jobs and no second run on main, to cut billed Actions minutes | Proposed |
 | [0031](0031-entra-id-sign-in-next-to-bcc-signon.md) | Microsoft Entra ID sign-in next to BCC Signon, with app-issued person ids and stored admin grants | Proposed |
 | [0032](0032-prod-without-required-reviewers-and-reviews-for-one-developer.md) | Prod without required reviewers, and no required review while one developer works on an app | Proposed |
+| [0033](0033-modules-in-domain-projects-with-a-schema-each.md) | The modules are in domain projects, each with a Postgres schema of its own (supersedes 0025, amends 0027) | Proposed |
+| [0034](0034-business-processes-as-chapters-of-the-event-model.md) | Business processes are chapters of Wolverine's Event Model | Proposed |
+| [0035](0035-core-systems-build-on-this-template.md) | BCC's core systems are built on this template, and a system owner approves their changes | Proposed |
 
 This list is kept by hand. When you add an ADR, add its row here.

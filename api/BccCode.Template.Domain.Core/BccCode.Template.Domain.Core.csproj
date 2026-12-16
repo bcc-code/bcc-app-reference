@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The modules the others are built on (ADR 0033): notes, the sample. Every folder here is a module; which modules a module
+       may use is in ModulesTests. -->
+  <Import Project="..\Domain.props" />
+  <ItemGroup>
+    <ProjectReference Include="..\BccCode.Template.Shared\BccCode.Template.Shared.csproj" />
+  </ItemGroup>
+</Project>

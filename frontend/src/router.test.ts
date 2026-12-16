@@ -1,12 +1,12 @@
 import { QueryClient } from '@tanstack/vue-query'
 import { createMemoryHistory } from 'vue-router'
 import { describe, expect, it, vi } from 'vitest'
-import { usersQueries } from '@/users/queries'
+import { usersQueries } from '@/modules/access/users/queries'
 import { createAppRouter } from './router'
 
 // The router loads the page it lets through, and a page with the component library takes seconds to load in jsdom. The
 // guard decides before that, so an empty page stands in.
-vi.mock('@/notes/NoteCreatePage.vue', () => ({ default: { render: () => null } }))
+vi.mock('@/modules/notes/NoteCreatePage.vue', () => ({ default: { render: () => null } }))
 
 function routerFor(roles: string[]) {
   const queryClient = new QueryClient()

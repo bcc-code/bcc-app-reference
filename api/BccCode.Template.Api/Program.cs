@@ -16,7 +16,7 @@ var app = builder.Build();
 
 app.UseTemplateWeb();
 app.MapTemplateApi();
-app.MapTemplateInternal(typeof(TemplateAssemblyMarker).Assembly);
+app.MapTemplateInternal([.. TemplateDomains.Assemblies]);
 // The schema step, codegen and openapi configure no BCC PubSub transport (TemplateMessaging), so there is nothing to map.
 if (!CodeGeneration.IsJasperFxCommand()) app.MapTemplateBccPubSub();
 app.MapTemplateWeb();

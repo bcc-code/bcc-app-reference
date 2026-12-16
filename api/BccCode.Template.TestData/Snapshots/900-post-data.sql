@@ -21,51 +21,35 @@ SET row_security = off;
 SET default_tablespace = '';
 
 --
+-- Name: person_identities pk_person_identities; Type: CONSTRAINT; Schema: access; Owner: -
+--
+
+ALTER TABLE ONLY access.person_identities
+    ADD CONSTRAINT pk_person_identities PRIMARY KEY (provider, subject);
+
+
+--
+-- Name: role_grants pk_role_grants; Type: CONSTRAINT; Schema: access; Owner: -
+--
+
+ALTER TABLE ONLY access.role_grants
+    ADD CONSTRAINT pk_role_grants PRIMARY KEY (person_id, role);
+
+
+--
+-- Name: note pk_note; Type: CONSTRAINT; Schema: notes; Owner: -
+--
+
+ALTER TABLE ONLY notes.note
+    ADD CONSTRAINT pk_note PRIMARY KEY (id);
+
+
+--
 -- Name: __ef_migrations_history pk___ef_migrations_history; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.__ef_migrations_history
     ADD CONSTRAINT pk___ef_migrations_history PRIMARY KEY (migration_id);
-
-
---
--- Name: auth_sessions pk_auth_sessions; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.auth_sessions
-    ADD CONSTRAINT pk_auth_sessions PRIMARY KEY (key);
-
-
---
--- Name: data_protection_keys pk_data_protection_keys; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.data_protection_keys
-    ADD CONSTRAINT pk_data_protection_keys PRIMARY KEY (friendly_name);
-
-
---
--- Name: note pk_note; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.note
-    ADD CONSTRAINT pk_note PRIMARY KEY (id);
-
-
---
--- Name: person_identities pk_person_identities; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.person_identities
-    ADD CONSTRAINT pk_person_identities PRIMARY KEY (provider, subject);
-
-
---
--- Name: role_grants pk_role_grants; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.role_grants
-    ADD CONSTRAINT pk_role_grants PRIMARY KEY (person_id, role);
 
 
 --
@@ -98,6 +82,14 @@ ALTER TABLE ONLY public.wolverine_dead_letter_history
 
 ALTER TABLE ONLY public.wolverine_dead_letters
     ADD CONSTRAINT pkey_wolverine_dead_letters_id PRIMARY KEY (id);
+
+
+--
+-- Name: wolverine_deduplicated_responses pkey_wolverine_deduplicated_responses_deduplication_id; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.wolverine_deduplicated_responses
+    ADD CONSTRAINT pkey_wolverine_deduplicated_responses_deduplication_id PRIMARY KEY (deduplication_id);
 
 
 --
@@ -149,6 +141,36 @@ ALTER TABLE ONLY public.wolverine_outgoing_envelopes
 
 
 --
+-- Name: auth_sessions pk_auth_sessions; Type: CONSTRAINT; Schema: security; Owner: -
+--
+
+ALTER TABLE ONLY security.auth_sessions
+    ADD CONSTRAINT pk_auth_sessions PRIMARY KEY (key);
+
+
+--
+-- Name: data_protection_keys pk_data_protection_keys; Type: CONSTRAINT; Schema: security; Owner: -
+--
+
+ALTER TABLE ONLY security.data_protection_keys
+    ADD CONSTRAINT pk_data_protection_keys PRIMARY KEY (friendly_name);
+
+
+--
+-- Name: ix_person_identities_person_id; Type: INDEX; Schema: access; Owner: -
+--
+
+CREATE INDEX ix_person_identities_person_id ON access.person_identities USING btree (person_id);
+
+
+--
+-- Name: ix_note_owner_id_created_at; Type: INDEX; Schema: notes; Owner: -
+--
+
+CREATE INDEX ix_note_owner_id_created_at ON notes.note USING btree (owner_id, created_at) WHERE (archived_at IS NULL);
+
+
+--
 -- Name: idx_wolverine_dead_letter_history_last_replayed_at; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -177,10 +199,38 @@ CREATE INDEX idx_wolverine_dead_letters_replayable ON public.wolverine_dead_lett
 
 
 --
+-- Name: idx_wolverine_dead_letters_saga_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_wolverine_dead_letters_saga_id ON public.wolverine_dead_letters USING btree (saga_id);
+
+
+--
+-- Name: idx_wolverine_dead_letters_tag; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_wolverine_dead_letters_tag ON public.wolverine_dead_letters USING btree (tag);
+
+
+--
+-- Name: idx_wolverine_deduplicated_responses_expires; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_wolverine_deduplicated_responses_expires ON public.wolverine_deduplicated_responses USING btree (expires);
+
+
+--
 -- Name: idx_wolverine_deduplication_hashed_expires; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX idx_wolverine_deduplication_hashed_expires ON public.wolverine_deduplication_hashed USING btree (expires);
+
+
+--
+-- Name: idx_wolverine_incoming_envelopes_group_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_wolverine_incoming_envelopes_group_id ON public.wolverine_incoming_envelopes USING btree (group_id) WHERE ((status)::text = 'Scheduled'::text);
 
 
 --
@@ -233,31 +283,17 @@ CREATE INDEX idx_wolverine_outgoing_envelopes_stale ON public.wolverine_outgoing
 
 
 --
--- Name: ix_auth_sessions_issuer_sid; Type: INDEX; Schema: public; Owner: -
+-- Name: ix_auth_sessions_issuer_sid; Type: INDEX; Schema: security; Owner: -
 --
 
-CREATE INDEX ix_auth_sessions_issuer_sid ON public.auth_sessions USING btree (issuer, sid);
-
-
---
--- Name: ix_auth_sessions_issuer_subject; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX ix_auth_sessions_issuer_subject ON public.auth_sessions USING btree (issuer, subject);
+CREATE INDEX ix_auth_sessions_issuer_sid ON security.auth_sessions USING btree (issuer, sid);
 
 
 --
--- Name: ix_note_owner_id_created_at; Type: INDEX; Schema: public; Owner: -
+-- Name: ix_auth_sessions_issuer_subject; Type: INDEX; Schema: security; Owner: -
 --
 
-CREATE INDEX ix_note_owner_id_created_at ON public.note USING btree (owner_id, created_at) WHERE (archived_at IS NULL);
-
-
---
--- Name: ix_person_identities_person_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX ix_person_identities_person_id ON public.person_identities USING btree (person_id);
+CREATE INDEX ix_auth_sessions_issuer_subject ON security.auth_sessions USING btree (issuer, subject);
 
 
 --

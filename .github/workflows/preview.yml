@@ -284,7 +284,8 @@ jobs:
             "host=127.0.0.1 port=5432 dbname=$DB_NAME user=$db_user")
           if [ -z "$exists" ]; then reset=true; fi
           if [ "$reset" = true ]; then
-            sql "DROP SCHEMA IF EXISTS \"$schema\" CASCADE"
+            # The base schema and each module's under it (pr<N>_notes, ADR 0033); schema is pr<N>, digits only after "pr".
+            sql "DO \$\$ DECLARE s text; BEGIN FOR s IN SELECT nspname FROM pg_namespace WHERE nspname = '$schema' OR starts_with(nspname, '${schema}_') LOOP EXECUTE format('DROP SCHEMA %I CASCADE', s); END LOOP; END \$\$"
             sql "CREATE SCHEMA \"$schema\""
           fi
           jasper db-apply
@@ -393,7 +394,7 @@ jobs:
           jq -n --arg url "$URL" '{state: "success", environment_url: $url, auto_inactive: true}' \
             | gh api -X POST "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --input - >/dev/null
 
-  # Drops the schema before the workspace goes. No checkout: nothing from the PR runs here.
+  # Drops the schemas before the workspace goes. No checkout: nothing from the PR runs here.
   teardown-schema:
     needs: decide
     if: needs.decide.outputs.destroy == 'true'
@@ -413,7 +414,7 @@ jobs:
           workload_identity_provider: ${{ vars.GCP_WIDPP_ID_DEV }}
           service_account: sa-gha-cicd@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com
           project_id: ${{ vars.GCP_PROJECT_ID }}
-      - name: Drop the schema
+      - name: Drop the schemas
         env:
           PROJECT: ${{ vars.GCP_PROJECT_ID }}
           COMPONENT: ${{ needs.decide.outputs.component }}
@@ -439,7 +440,8 @@ jobs:
           if [ "$ready" != true ]; then
             echo "::error::The Cloud SQL Auth Proxy did not start listening on 5432."; exit 1
           fi
-          psql -w -v ON_ERROR_STOP=1 -c "DROP SCHEMA IF EXISTS \"$COMPONENT\" CASCADE" \
+          # The base schema and each module's under it (pr<N>_notes, ADR 0033).
+          psql -w -v ON_ERROR_STOP=1 -c "DO \$\$ DECLARE s text; BEGIN FOR s IN SELECT nspname FROM pg_namespace WHERE nspname = '$COMPONENT' OR starts_with(nspname, '${COMPONENT}_') LOOP EXECUTE format('DROP SCHEMA %I CASCADE', s); END LOOP; END \$\$" \
             "host=127.0.0.1 port=5432 dbname=$DB_NAME user=$db_user"
 
   # The called workflow checks out the run's ref: the base branch on pull_request_target and workflow_dispatch, the PR's

@@ -1,6 +1,6 @@
 # 0025. One feature project, with host-only infrastructure in the API
 
-- Status: Proposed
+- Status: Superseded by [0033](0033-modules-in-domain-projects-with-a-schema-each.md): three projects below the host. What only the host uses stays in the API.
 - Date: 2026-11-13
 - Drafted with AI assistance; a person must review it before it is accepted.
 - Adapted from bcc-ateam ADR 0029 (Proposed there).

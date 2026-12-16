@@ -39,7 +39,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ServiceDefaults\ServiceDefaults.csproj" />
-    <ProjectReference Include="..\BccCode.Template\BccCode.Template.csproj" />
+    <ProjectReference Include="..\BccCode.Template.Domain.Features\BccCode.Template.Domain.Features.csproj" />
   </ItemGroup>
   <!-- Runtime compilation is Debug-only (#if DEBUG in WolverineConfiguration). The reference is unconditional so
        packages.lock.json is the same for every configuration (locked restore, NU1004); outside Debug its assets stay out. -->
@@ -49,4 +49,12 @@
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">all</PrivateAssets>
     </PackageReference>
   </ItemGroup>
+  <!-- The OpenAPI document describes BusinessProcessItem and the other records of /api/admin/business-processes from the
+       package's doc comments. The generator reads a referenced project's comments by itself, a package's only when they are
+       given to it like this. -->
+  <Target Name="AddBusinessProcessesDocsForOpenApi" AfterTargets="ResolveReferences">
+    <ItemGroup>
+      <AdditionalFiles Include="@(ReferencePath->'%(RootDir)%(Directory)%(Filename).xml')" Condition="'%(ReferencePath.Filename)' == 'BccCode.BusinessProcesses'" KeepMetadata="Identity;HintPath" />
+    </ItemGroup>
+  </Target>
 </Project>

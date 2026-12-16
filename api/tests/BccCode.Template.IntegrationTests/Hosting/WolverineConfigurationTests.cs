@@ -32,7 +32,7 @@ public sealed class WolverineConfigurationTests(AppFixture fixture) : AppTest(fi
         options.DefaultExecutionTimeout.Should().Be(TimeSpan.FromSeconds(60));
         options.Durability.DeadLetterQueueExpirationEnabled.Should().BeTrue();
         options.Durability.DeadLetterQueueExpiration.Should().Be(TimeSpan.FromDays(7));
-        options.Durability.EnableOutgoingTimestampIndex.Should().BeTrue("the durability pass finds stale rows by it");
+        options.Durability.AlwaysProvisionOptionalSchemaObjects.Should().BeTrue("the durability pass finds stale rows by the outgoing timestamp index this creates");
     }
 
     private List<HttpChain> Chains()

@@ -55,9 +55,9 @@ public sealed class MigrationsBehindPgBouncerTests(AppFixture fixture) : AppTest
         (await SchemaCommands.RunAsync("db-apply", pooled, settings)).Should().Be(0);
         (await SchemaCommands.RunAsync("db-assert", pooled, settings)).Should().Be(0);
 
-        var inSchema = await TablesAsync(direct, "pr2");
-        inSchema.Should().Contain(["wolverine_incoming_envelopes", "wolverine_outgoing_envelopes", "wolverine_dead_letters"]);
-        inSchema.Should().Contain(["note", "auth_sessions", "data_protection_keys", "__ef_migrations_history"]);
+        (await TablesAsync(direct, "pr2")).Should().Contain(["wolverine_incoming_envelopes", "wolverine_outgoing_envelopes", "wolverine_dead_letters", "__ef_migrations_history"]);
+        (await TablesAsync(direct, "pr2_notes")).Should().Equal("note");
+        (await TablesAsync(direct, "pr2_security")).Should().Contain(["auth_sessions", "data_protection_keys"]);
         (await TablesAsync(direct, "public")).Should().BeEmpty("nothing is created in public for a preview");
     }
 
@@ -69,7 +69,8 @@ public sealed class MigrationsBehindPgBouncerTests(AppFixture fixture) : AppTest
         (await SchemaCommands.RunAsync("db-apply", pooled)).Should().Be(0);
         (await SchemaCommands.RunAsync("db-assert", pooled)).Should().Be(0);
 
-        (await TablesAsync(direct, "public")).Should().Contain(["note", "__ef_migrations_history", "wolverine_dead_letters"]);
+        (await TablesAsync(direct, "public")).Should().Contain(["__ef_migrations_history", "wolverine_dead_letters"]);
+        (await TablesAsync(direct, "notes")).Should().Equal("note");
     }
 
     private static async Task<List<string>> TablesAsync(string connectionString, string schema)

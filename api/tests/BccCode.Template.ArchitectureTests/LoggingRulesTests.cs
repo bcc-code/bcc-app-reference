@@ -20,20 +20,19 @@ public class LoggingRulesTests
 
     /// <summary>
     /// Log classes are named <c>&lt;Area&gt;Log</c>; a class that is built by hand and takes the logger as a parameter
-    /// (<c>IntegrationPushMapper</c>, <c>TemplateMigrations</c>) is not one. The feature project registers its log classes in
-    /// <c>AddTemplateLogs</c>. The host has no log class of its own; the seeder's is in <c>BccCode.Template.TestData</c>.
+    /// (<c>IntegrationPushMapper</c>, <c>TemplateMigrations</c>) is not one. The domain projects' log classes are registered in
+    /// <c>AddTemplateLogs</c> (<c>BccCode.Template.Domain.Features</c>). The host has no log class of its own; the seeder's is in <c>BccCode.Template.TestData</c>.
     /// </summary>
-    [Theory]
-    [InlineData("Features", "AddTemplateLogs")]
-    public void Every_log_class_is_registered_by_its_projects_logs_method(string project, string method)
+    [Fact]
+    public void Every_log_class_of_the_shared_and_domain_projects_is_registered_by_AddTemplateLogs()
     {
-        var assembly = project == "Features" ? TemplateAssemblies.Features : TemplateAssemblies.Host;
-        var addLogs = assembly.GetTypes().SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static)).Single(m => m.Name == method);
+        var types = TemplateAssemblies.Features.SelectMany(a => a.GetTypes()).ToList();
+        var addLogs = types.SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static)).Single(m => m.Name == "AddTemplateLogs");
         var services = new ServiceCollection();
         addLogs.Invoke(null, [services]);
         var registered = services.Select(d => d.ServiceType).ToHashSet();
 
-        var logClasses = assembly.GetTypes().Where(t => t.Name.EndsWith("Log", StringComparison.Ordinal)).Where(t => t.GetMethods(ALL_MEMBERS).Any(m => m.GetCustomAttribute<LoggerMessageAttribute>() is not null)).ToList();
+        var logClasses = types.Where(t => t.Name.EndsWith("Log", StringComparison.Ordinal)).Where(t => t.GetMethods(ALL_MEMBERS).Any(m => m.GetCustomAttribute<LoggerMessageAttribute>() is not null)).ToList();
 
         logClasses.Should().NotBeEmpty();
         logClasses.Where(t => !registered.Contains(t)).Select(t => t.FullName).Should().BeEmpty();

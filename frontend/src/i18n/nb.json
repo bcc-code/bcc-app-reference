@@ -6,7 +6,8 @@
   "nav": {
     "label": "Hovedmeny",
     "notes": "Notater",
-    "stats": "Statistikk"
+    "stats": "Statistikk",
+    "processes": "Forretningsprosesser"
   },
   "common": {
     "loading": "Laster…",
@@ -102,5 +103,29 @@
       "maxLength200": "Dette feltet kan ikke ha mer enn 200 tegn.",
       "maxLength10000": "Dette feltet kan ikke ha mer enn 10 000 tegn."
     }
+  },
+  "businessProcesses": {
+    "heading": "Forretningsprosesser",
+    "intro": "Hver forretningsprosess er et kapittel i systemets hendelsesmodell (Event Model): stegene, rollen som tar hvert av dem, reglene de holder og eksemplene som viser hver regel. Den er lest ut av koden og testene, så den er det systemet gjør, og versjonen endres hver gang det den sier endres.",
+    "empty": "Ingen forretningsprosess er beskrevet ennå.",
+    "notFound": "Det finnes ingen slik forretningsprosess.",
+    "back": "Alle forretningsprosesser",
+    "ownerAndVersion": "Prosesseier: {owner} · versjon {version}",
+    "system": "Systemet",
+    "screen": "Fra {screen}",
+    "publishes": "Sender {messages}",
+    "examples": "Eksempler",
+    "columns": {
+      "module": "Modul",
+      "name": "Forretningsprosess",
+      "owner": "Eier",
+      "version": "Versjon",
+      "step": "Steg",
+      "by": "Rolle",
+      "rules": "Regler og eksempler",
+      "code": "Kode"
+    },
+    "diagram": "Diagram over {name}. Tabellen under viser stegene.",
+    "module": "Modul"
   }
 }

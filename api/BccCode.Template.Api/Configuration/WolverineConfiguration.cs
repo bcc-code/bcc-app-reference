@@ -1,3 +1,4 @@
+using BccCode.BusinessProcesses;
 using BccCode.Template.Api.Messaging;
 using JasperFx;
 using JasperFx.CodeGeneration;
@@ -22,9 +23,9 @@ public static class WolverineConfiguration
         var schema = PersistenceSchema.Read(builder.Configuration);
         builder.Services.AddWolverine(options =>
         {
-            // Generated code compiles into the entry assembly. The slices live in BccCode.Template, so include it for discovery.
+            // Generated code compiles into the entry assembly. The modules live in the domain projects, so include them for discovery.
             options.ApplicationAssembly = typeof(Program).Assembly;
-            options.Discovery.IncludeAssembly(typeof(TemplateAssemblyMarker).Assembly);
+            foreach (var domain in TemplateDomains.Assemblies) options.Discovery.IncludeAssembly(domain);
 
             // ServerlessWithOutbox, Pub/Sub or the local inbox, and the failure policy (ADR 0024): a push receiver at
             // /internal/pubsub/{subscription} and the durability pass at /internal/durability/pass.
@@ -36,6 +37,9 @@ public static class WolverineConfiguration
             options.UseEntityFrameworkCoreTransactions(TransactionMiddlewareMode.Eager);
             options.Policies.AutoApplyTransactions();   // one request, one transaction
             options.UseSystemTextJsonForSerialization();
+            // Wolverine 7 relays the signed-in user's name on every envelope by default; it would write display names into the
+            // outbox and the dead letters (data inventory), so it stays off.
+            options.EnableRelayOfUserName = false;
             // Finds the IValidator<T> implementations by assembly scanning.
             options.UseFluentValidation();
 #if DEBUG
@@ -58,6 +62,9 @@ public static class WolverineConfiguration
         });
 
         builder.Services.AddWolverineHttp();
+        // What the code cannot say about the Event Model Wolverine derives (each module's Models/<Module>EventModel.cs), and the
+        // business processes the /processes page lists (ADR 0034).
+        builder.Services.AddBusinessProcesses(TemplateDomains.Assemblies);
         // After Wolverine's own hosted service, so the runtime is started when the listeners are. The schema step, codegen and openapi
         // serve nothing.
         if (BccPubSubSettings.Enabled(builder.Configuration) && !CodeGeneration.IsJasperFxCommand())

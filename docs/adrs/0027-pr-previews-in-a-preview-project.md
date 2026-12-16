@@ -4,6 +4,8 @@
 - Date: 2026-11-13
 - Drafted with AI assistance; a person must review it before it is accepted.
 - Adapted from bcc-ateam ADR 0037 (Proposed there), without the platform mock and the files bucket the template does not have.
+- Amended by [0033](0033-modules-in-domain-projects-with-a-schema-each.md): each module has a schema of its own, which a preview puts
+  under its own (`pr<N>_notes`); Wolverine's tables and the migration history stay in `pr<N>`.
 
 ## Context
 

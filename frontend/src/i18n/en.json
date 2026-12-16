@@ -6,7 +6,8 @@
   "nav": {
     "label": "Main",
     "notes": "Notes",
-    "stats": "Statistics"
+    "stats": "Statistics",
+    "processes": "Business processes"
   },
   "common": {
     "loading": "Loading…",
@@ -102,5 +103,29 @@
       "maxLength200": "This field must not exceed 200 characters.",
       "maxLength10000": "This field must not exceed 10 000 characters."
     }
+  },
+  "businessProcesses": {
+    "heading": "Business processes",
+    "intro": "Each business process is a chapter of the system's Event Model: its steps, the role that takes each, the rules they keep and the examples that show each rule. It is read from the code and its tests, so it is what the system does, and its version changes whenever what it says changes.",
+    "empty": "No business process is described yet.",
+    "notFound": "There is no such business process.",
+    "back": "All business processes",
+    "ownerAndVersion": "Process owner: {owner} · version {version}",
+    "system": "The system",
+    "screen": "On the {screen}",
+    "publishes": "Sends {messages}",
+    "examples": "Examples",
+    "columns": {
+      "module": "Module",
+      "name": "Business process",
+      "owner": "Owner",
+      "version": "Version",
+      "step": "Step",
+      "by": "Role",
+      "rules": "Rules and examples",
+      "code": "Code"
+    },
+    "diagram": "Diagram of {name}. The table below lists its steps.",
+    "module": "Module"
   }
 }

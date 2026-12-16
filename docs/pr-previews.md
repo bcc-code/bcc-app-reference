@@ -12,7 +12,7 @@ gh pr edit <number> --add-label preview
 
 The workflow builds the image from the PR's head commit, applies the database schema and seeds the test data, then applies Terraform. It then posts or updates one sticky comment on the PR with the URL and the commit. A first deploy takes several minutes.
 
-Every push to the PR updates the preview. A push applies schema changes (`db-apply`) and keeps the data. The first deploy, and a reopen, drop and recreate the preview's schema `pr<N>`, apply it and seed it again. So does a deploy that finds the schema missing. Removing and adding the label again resets the data.
+Every push to the PR updates the preview. A push applies schema changes (`db-apply`) and keeps the data. The first deploy, and a reopen, drop the preview's schemas (`pr<N>`, and each module's under it, `pr<N>_notes` and the like, [ADR 0033](adrs/0033-modules-in-domain-projects-with-a-schema-each.md)), apply them and seed them again. So does a deploy that finds the schema missing. Removing and adding the label again resets the data.
 
 A closed PR never gets a preview, even if the label is added to it.
 
@@ -33,7 +33,7 @@ The preview scales to zero. The first request after an idle spell is slow while 
 
 Previews run in the landing zone's `dev` project, which the app uses for nothing else. Nothing in it is shared with sandbox: no database, service account, topic or key. A preview workflow that runs PR code can reach other previews, not sandbox.
 
-Previews are separated from sandbox and not isolated from each other. All previews use one database, one schema each, and every preview's runtime account is in the same admin group, so one preview could read another's schema. This is why a preview must hold generated test data only (standard 07.20). Never put production or personal data in one.
+Previews are separated from sandbox and not isolated from each other. All previews use one database, with schemas of their own (`pr<N>` and `pr<N>_*`), and every preview's runtime account is in the same admin group, so one preview could read another's schema. This is why a preview must hold generated test data only (standard 07.20). Never put production or personal data in one.
 
 Each preview has its own Terraform workspace `pr<N>`, its own secrets and its own Pub/Sub topic. Wolverine's advisory locks follow the schema name, so previews do not block each other, except while two of them run `db-apply` at once.
 

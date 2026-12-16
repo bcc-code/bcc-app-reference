@@ -1,0 +1,34 @@
+<Project>
+  <!-- What the domain projects share (BccCode.Template.Shared, .Domain.Core, .Domain.Features): ADR 0033. -->
+  <PropertyGroup>
+    <!-- One root for all three: a module's namespace is BccCode.Template.<Module>, whichever project holds it. -->
+    <RootNamespace>BccCode.Template</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The analyzer finds the file by its name: BannedSymbols.<anything>.txt. -->
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Domain.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The implicit usings of the Web SDK, which these class libraries do not use. -->
+    <Using Include="Microsoft.AspNetCore.Builder" />
+    <Using Include="Microsoft.AspNetCore.Hosting" />
+    <Using Include="Microsoft.AspNetCore.Http" />
+    <Using Include="Microsoft.AspNetCore.Http.HttpResults" />
+    <Using Include="Microsoft.AspNetCore.Routing" />
+    <Using Include="Microsoft.Extensions.Configuration" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="Microsoft.Extensions.Hosting" />
+    <Using Include="Microsoft.Extensions.Logging" />
+    <Using Include="Wolverine.Http" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="BccCode.Template.Tests" />
+    <InternalsVisibleTo Include="BccCode.Template.IntegrationTests" />
+  </ItemGroup>
+</Project>

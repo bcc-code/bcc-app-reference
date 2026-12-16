@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { BarChartIcon, DescriptionIcon } from '@bcc-code/icons-vue'
+import { BarChartIcon, DescriptionIcon, FlowchartIcon } from '@bcc-code/icons-vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useI18n } from 'vue-i18n'
-import { mayOpenStats } from '@/admin/rules'
-import SignOutForm from '@/users/SignOutForm.vue'
-import { usersQueries } from '@/users/queries'
+import { mayOpenBusinessProcesses, mayOpenStats } from '@/modules/access/rules'
+import SignOutForm from '@/modules/access/users/SignOutForm.vue'
+import { usersQueries } from '@/modules/access/users/queries'
 import LanguageSwitcher from './LanguageSwitcher.vue'
 import MenuLink from './MenuLink.vue'
 
@@ -28,6 +28,9 @@ const { data: user } = useQuery(usersQueries.me())
     <nav :aria-label="t('nav.label')" class="flex flex-wrap gap-1 bg-elevation-surface-sunken-default px-4 py-2 md:px-6">
       <MenuLink to="/notes" :icon="DescriptionIcon">{{ t('nav.notes') }}</MenuLink>
       <MenuLink v-if="user && mayOpenStats(user.roles)" to="/admin/stats" :icon="BarChartIcon">{{ t('nav.stats') }}</MenuLink>
+      <MenuLink v-if="user && mayOpenBusinessProcesses(user.roles)" to="/processes" :icon="FlowchartIcon">{{
+        t('nav.processes')
+      }}</MenuLink>
     </nav>
   </header>
 </template>

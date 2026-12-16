@@ -1,4 +1,4 @@
-using BccCode.Template.Persistence;
+using BccCode.Template.Api.Configuration;
 using Microsoft.EntityFrameworkCore;
 
 namespace BccCode.Template.Tests.Persistence;

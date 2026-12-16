@@ -51,14 +51,17 @@ public class SecurityTests(AppFixture fixture) : AppTest(fixture)
     [Fact]
     public async Task A_member_is_refused_the_admin_area_and_an_admin_with_a_second_factor_is_let_in()
     {
-        await Host.Scenario(s => { s.As(TestUser.New()); s.Get.Url("/api/admin/stats"); s.StatusCodeShouldBe(403); });
-        await Host.Scenario(s => { s.As(TestUser.NewAdmin()); s.Get.Url("/api/admin/stats"); s.StatusCodeShouldBeOk(); });
+        foreach (var url in new[] { "/api/admin/stats", "/api/admin/business-processes" })
+        {
+            await Host.Scenario(s => { s.As(TestUser.New()); s.Get.Url(url); s.StatusCodeShouldBe(403); });
+            await Host.Scenario(s => { s.As(TestUser.NewAdmin()); s.Get.Url(url); s.StatusCodeShouldBeOk(); });
+        }
     }
 
     [Fact]
     public async Task An_admin_without_a_second_factor_gets_401_with_the_step_up_problem_on_every_api_route()
     {
-        foreach (var url in new[] { "/api/admin/stats", "/api/me", "/api/notes" })
+        foreach (var url in new[] { "/api/admin/stats", "/api/admin/business-processes", "/api/me", "/api/notes" })
         {
             var result = await Host.Scenario(s => { s.As(TestUser.NewAdminWithoutMfa()); s.Get.Url(url); s.StatusCodeShouldBe(401); });
 

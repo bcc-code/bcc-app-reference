@@ -119,13 +119,13 @@ public sealed class MessagingConfigurationTests
         options.Durability.DeadLetterQueueExpirationEnabled.Should().BeTrue();
         options.Durability.DeadLetterQueueExpiration.Should().Be(TimeSpan.FromDays(7));
         options.DefaultExecutionTimeout.Should().Be(TimeSpan.FromSeconds(60));
-        options.Durability.EnableOutgoingTimestampIndex.Should().BeTrue();
+        options.Durability.AlwaysProvisionOptionalSchemaObjects.Should().BeTrue("it creates the outgoing timestamp index");
     }
 
     [Fact]
-    public void Handled_messages_of_the_feature_project_are_internal_messages_or_faults()
+    public void Handled_messages_of_the_modules_are_internal_messages_or_faults()
     {
-        var handled = typeof(NoteArchivedMessage).Assembly.GetTypes()
+        var handled = TemplateDomains.Assemblies.SelectMany(a => a.GetTypes())
             .Where(type => type is { IsAbstract: true, IsSealed: true } && type.Name.EndsWith("Handler", StringComparison.Ordinal))
             .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Static).Where(m => m.Name is "Handle" or "HandleAsync"))
             .Select(method => method.GetParameters()[0].ParameterType)

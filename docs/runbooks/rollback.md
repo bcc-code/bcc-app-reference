@@ -21,7 +21,7 @@ The content-hashed bundles under `assets/` in the `<project>-assets` bucket are 
 
 ## When to roll forward instead
 
-The schema step (`db-apply`) runs before the rollout and is not rolled back with the traffic. Schema changes are only additive (new tables and columns, standard 06.12), so the previous revision runs against the newer schema and a traffic rollback is safe. A release that removed or renamed something in the schema, or wrote data in a shape the previous code cannot read, is rolled forward with a fix instead.
+The schema step (`db-apply`) runs before the rollout and is not rolled back with the traffic. Schema changes are only additive (new tables and columns, standard 06.12), so the previous revision runs against the newer schema and a traffic rollback is safe. A release that removed or renamed something in the schema, or wrote data in a shape the previous code cannot read, is rolled forward with a fix instead. One migration is such a point: `MoveTablesToModuleSchemas` moved every table into its module's schema ([ADR 0033](../adrs/0033-modules-in-domain-projects-with-a-schema-each.md)), so a revision from before it cannot serve after it.
 
 ## Infrastructure
 

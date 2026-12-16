@@ -2,6 +2,8 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
+    <!-- The tests run on Microsoft.Testing.Platform (global.json), not through the IDE test SDK Bobcat warns about. -->
+    <BobcatSuppressTestSdkWarning>true</BobcatSuppressTestSdkWarning>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
@@ -12,6 +14,10 @@
     <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="OpenTelemetry.Exporter.InMemory" />
+    <!-- The [BobcatSpec] tests are the examples of the business processes' rules (ADR 0034). -->
+    <PackageReference Include="Bobcat.Xunit" />
+    <PackageReference Include="Bobcat.Generators" PrivateAssets="all" />
+    <PackageReference Include="BccCode.BusinessProcesses.Testing" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
@@ -20,7 +26,7 @@
   </ItemGroup>
   <!-- These tests start the real hosts against a Postgres container, so they need Docker. -->
   <ItemGroup>
-    <ProjectReference Include="..\..\BccCode.Template\BccCode.Template.csproj" />
+    <ProjectReference Include="..\..\BccCode.Template.Domain.Features\BccCode.Template.Domain.Features.csproj" />
     <ProjectReference Include="..\..\BccCode.Template.Api\BccCode.Template.Api.csproj" />
     <ProjectReference Include="..\..\BccCode.Template.TestData\BccCode.Template.TestData.csproj" />
   </ItemGroup>

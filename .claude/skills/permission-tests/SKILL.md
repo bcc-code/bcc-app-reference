@@ -22,10 +22,10 @@ this template. Five kinds of test cover the rules:
 - `api/BccCode.Template.Api/Configuration/AnonymousRouteGuard.cs`: the anonymous allowlist and the startup assertion.
   `EndpointConventions.cs` there: the policy a route prefix requires.
 - `api/tests/BccCode.Template.Tests/Configuration/PermissionConventionTests.cs`: unit test, no Docker.
-- `api/tests/BccCode.Template.IntegrationTests/`: `SecurityTests.cs` (the sweep, admin and MFA checks), `NotesApiTests.cs`
+- `api/tests/BccCode.Template.IntegrationTests/`: `SecurityTests.cs` (the sweep, admin and MFA checks), `Notes/NotesApiTests.cs`
   (ownership), `Infrastructure/TestSessions.cs` (`TestUser`, `scenario.As(user)`: a real session in the session store, so
   the policies run as in production), `Infrastructure/AppFixture.cs`.
-- `api/tests/BccCode.Template.ArchitectureTests/`: slice shape.
+- `api/tests/BccCode.Template.ArchitectureTests/`: slice shape, and the modules (`ModulesTests`, `ModulesLayoutTests`).
 
 Open the existing test for the rule first and extend it; do not add a second one. Pin what the code does, not what it should
 do: when a rule looks wrong, write the test that matches the code and raise the question separately, because changing an access

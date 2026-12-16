@@ -6,13 +6,13 @@ namespace BccCode.Template.ArchitectureTests;
 public class LayerRulesTests
 {
     /// <summary>
-    /// ADR 0025: the feature project holds the slices and what they share; what only the host uses (sign-in, the reverse proxy,
-    /// Pub/Sub, KMS, hosting) stays in <c>BccCode.Template.Api</c>, so a slice cannot grow a dependency on it.
+    /// ADR 0025, 0033: the domain projects hold the modules and the shared project what they share; what only the host uses
+    /// (sign-in, the reverse proxy, Pub/Sub, KMS, hosting) stays in <c>BccCode.Template.Api</c>, so a slice cannot grow a dependency on it.
     /// </summary>
     [Fact]
-    public void The_feature_project_does_not_depend_on_host_only_infrastructure()
+    public void The_shared_and_domain_projects_do_not_depend_on_host_only_infrastructure()
     {
-        Types.InAssembly(TemplateAssemblies.Features).ShouldNot()
+        Types.InAssemblies(TemplateAssemblies.Features).ShouldNot()
             .HaveDependencyOnAny(
                 "BccCode.Template.Api",
                 "Yarp.ReverseProxy",

@@ -1,7 +1,8 @@
 # AGENTS Guide
 
-The guide for agents and developers working in this repository. `CLAUDE.md` only imports this file. Keep it lean: link to
-docs, specs and ADRs instead of copying them.
+The guide for agents and developers working in this repository. `CLAUDE.md` is a symlink to this file: one source, as
+standard 24.1 asks with `@AGENTS.md`, and the same text for a tool that does not follow imports. Keep it lean: link to docs,
+specs and ADRs instead of copying them.
 
 BCC App Template: a template for new BCC applications. .NET 11 backend (Wolverine.HTTP, EF Core on Postgres), Vue 3 frontend (BCC
 component library, Tailwind 4, TanStack Query, generated Hey API client), orchestrated with .NET Aspire. One sample app, the
@@ -10,22 +11,40 @@ personal Notes, with optimistic concurrency (`version`) and soft removal (archiv
 renames `BccCode.Template` to `BccCode.<App>` and moves the ports. Standards live in `.claude/skills/bcc-standards`. Wolverine
 rules and where this repo applies them are in the `wolverine` skill. Decisions are ADRs in `docs/adrs/`.
 
+BCC's core systems are built on this template and keep its choices; a system owner, a developer in BCC Fellestjenester, approves
+every change to one, and an application a department builds follows the same rules ([ADR 0035](docs/adrs/0035-core-systems-build-on-this-template.md)).
+The layout and the business processes are the ones bcc-core and BCC Event Planner tried out first: a modular monolith of modules,
+each with a Postgres schema of its own ([ADR 0033](docs/adrs/0033-modules-in-domain-projects-with-a-schema-each.md)), and business
+processes as chapters of Wolverine's Event Model ([ADR 0034](docs/adrs/0034-business-processes-as-chapters-of-the-event-model.md)).
+
 ## Start Here
 
 - `api/BccCode.Template.Api/Program.cs` is the host's composition root: no business logic. The host holds what only it uses: BFF
   authentication (`Auth/`), authorization conventions and the endpoint `Permission` step (`Configuration/`), security headers and CSP,
   the cross-origin check, ProblemDetails, SPA hosting (`Frontend/`), Pub/Sub and BCC PubSub (`Internal/`, `Messaging/`) and
   Wolverine settings. `Configuration/TemplateWeb.cs` is the entry point (ADR 0025).
-- `api/BccCode.Template/` holds the features, one folder per feature and one file per endpoint (`Notes/EditNote.cs` holds
-  `EditNoteEndpoint`): `Notes/`, `Users/`, `Admin/`, the `TemplateDb` context with its migrations (`Persistence/`). `api/BccCode.Template.TestData/` is the seeder (`SeedingGate`, health = seeded, `Seeder:Once`).
-- Tests mirror the folders: unit tests in `api/tests/BccCode.Template.Tests/` (no Docker), integration tests in
+- The modules are folders of two domain projects (ADR 0033; the [`modules`](.claude/skills/modules/SKILL.md) skill):
+  `api/BccCode.Template.Domain.Core/` holds `Notes` (the sample), `api/BccCode.Template.Domain.Features/` holds `Access` (who signed
+  in, stored roles, the administrators' pages) and `TemplateDomains`, the list of the domain projects. One file per endpoint, in
+  `Commands/` or `Queries/` (`Notes/Commands/EditNote.cs` holds `EditNoteEndpoint`), a handler in `Handlers/`, the rest in `Models/`.
+  `api/BccCode.Template.Shared/` is what every module may use: the `TemplateDb` context with its migrations (`Persistence/`), which
+  knows no module, `Security/` and `Messaging/`. `api/BccCode.Template.TestData/` is the seeder (`SeedingGate`,
+  health = seeded, `Seeder:Once`).
+- The business processes are chapters of the Event Model Wolverine derives from the endpoints and handlers (ADR 0034; the
+  [`business-processes`](.claude/skills/business-processes/SKILL.md) skill): each module declares its own in `Models/<Module>EventModel.cs`, every rule has
+  a `[BobcatSpec]` integration test as its example, and `EventModelTests` writes [docs/event-model.md](docs/event-model.md).
+  `BusinessProcess`, the catalog the page is built with and the checks come from the `BccCode.BusinessProcesses` and
+  `.Testing` packages ([bcc-platform-sdks](https://github.com/bcc-code/bcc-platform-sdks/tree/main/libraries/BccCode.BusinessProcesses)). The
+  `/processes` page shows them to administrators.
+- Tests mirror the modules and their areas: unit tests in `api/tests/BccCode.Template.Tests/` (no Docker), integration tests in
   `api/tests/BccCode.Template.IntegrationTests/` (Alba + Testcontainers Postgres), architecture tests in
   `api/tests/BccCode.Template.ArchitectureTests/`, E2E tests in `api/tests/BccCode.Template.E2eTests/` (Playwright on the AppHost, ADR 0017).
 - `api/AppHost/Program.cs` is the local topology: Postgres (+ DBX), the `schema` step (`jasper db-apply`), the `testdata` seeder, the
   `oidc` mock (`api/OidcMock/`, personas in `Personas.cs`), the API, the Vite dev server and the `architecture` Structurizr viewer. The API starts after
   the schema step and the seeder are done. `DurabilityPassLoop.cs` runs the durability pass every few seconds.
-- `frontend/src/` mirrors the backend features (`notes/`, `users/`, `admin/`), plus `layout/`, `components/`, `lib/apiFetch.ts` (the one fetch
-  wrapper), `api.ts` (the client's runtime config) and `client/` (generated).
+- `frontend/src/modules/` mirrors the backend modules and their areas (`notes/`, `access/users/`, `access/people/`, `access/stats/`,
+  `access/businessProcesses/`), plus `layout/`, `components/`, `lib/apiFetch.ts` (the one fetch wrapper), `api.ts` (the client's
+  runtime config) and `client/` (generated).
 - `docs/`: [development](docs/development/README.md), [ADRs](docs/adrs/), [architecture](docs/architecture/), [runbooks](docs/runbooks/),
   [data inventory](docs/data-protection/data-inventory.md), [manual](docs/manual/), [tech debt](docs/tech-debt/). `infra/` is the Terraform for GCP, one
   file per concern ([infra/README.md](infra/README.md)).
@@ -62,7 +81,7 @@ pnpm --dir frontend test         # vitest (includes the i18n completeness test)
 dotnet run --project api/BccCode.Template.Api -c Release -- jasper codegen write   # Wolverine code for Production (gitignored)
 dotnet publish api/BccCode.Template.Api -c Release /t:PublishContainer              # container image; needs Docker
 dotnet run --project api/BccCode.Template.Api -- jasper db-apply    # EF migrations, then Wolverine's tables, on ConnectionStrings:template; jasper db-assert checks
-dotnet ef migrations add <Name> --project api/BccCode.Template --startup-project api/BccCode.Template.Api
+dotnet ef migrations add <Name> --project api/BccCode.Template.Shared --startup-project api/BccCode.Template.Api
 node tools/db-snapshot/update.mjs                                   # regenerate the committed database snapshot after a migration or a seeder change (Docker)
 terraform fmt -check -recursive infra
 terraform -chdir=infra init -backend=false; terraform -chdir=infra validate                          # the same for infra/preview-shared and infra/preview
@@ -103,13 +122,13 @@ empty database and serve the built `frontend/dist` instead of Vite.
 
 ## Contract flow
 
-1. Endpoints are Wolverine.HTTP static classes (`[WolverineGet]` etc.). Operation id = class name without `Endpoint`, tag = feature
-   namespace segment (`Configuration/OpenApiNaming.cs`). Do not set them by hand.
+1. Endpoints are Wolverine.HTTP static classes (`[WolverineGet]` etc.). Operation id = class name without `Endpoint`, tag = the module,
+   the namespace segment after the root (`Configuration/OpenApiNaming.cs`). Do not set them by hand.
 2. `pnpm --dir frontend generate` first runs `jasper openapi`, which writes `api/BccCode.Template.Api/BccCode.Template.Api.json`
    (sorted, byte-stable, no database needed). Commit it; CI fails when it is stale, and a test compares the served document with it.
-3. The same script then runs `openapi-ts`, which generates `frontend/src/client/` (one client per tag, such as `UsersClient`). Commit it.
+3. The same script then runs `openapi-ts`, which generates `frontend/src/client/` (one client per module, such as `AccessClient`). Commit it.
    Never edit it by hand.
-4. The frontend calls the API only through the generated client, wrapped in query objects per feature (`notes/queries.ts`), and the
+4. The frontend calls the API only through the generated client, wrapped in query objects per area (`modules/notes/queries.ts`), and the
    one fetch wrapper `src/lib/apiFetch.ts`, which sends a 401 to `/auth/login?returnUrl=`. Never call the API with a hand-written `fetch`.
 5. In development the API proxies Vite (YARP, `Frontend:Mode=Vite`), so the browser talks to one origin. Static mode serves `wwwroot`
    or `Frontend:StaticPath`.
@@ -161,12 +180,20 @@ Each rule says why, and which test or guard enforces it (standard 24.3).
   `GetUtcNow()`. A write returns that time to 100 ns; Postgres keeps microseconds, so a later read can be up to 1 µs earlier.
   Do not compare a write's timestamps exactly with a read's; `version` is what tells two states apart.
 - **Time comes from `TimeProvider`**, never `DateTime(Offset).Now/UtcNow/Today`. `BannedSymbols.txt` and the banned-API analyzer make it a
-  build error (RS0030); the feature project also bans `TimeProvider.System`, which only the host's composition root may use. Not NodaTime
+  build error (RS0030); the domain projects also ban `TimeProvider.System`, which only the host's composition root may use. Not NodaTime
   ([ADR 0029](docs/adrs/0029-timeprovider-as-the-clock.md)).
 - **Values are parsed at the boundary**: `NoteContent.TryParse` in `Validate` turns raw strings into value types or a 400 `DomainError`;
   `Post` gets the parsed value from `NoteContent.Parse`.
+- **The code is modules (ADR 0033, the [`modules`](.claude/skills/modules/SKILL.md) skill).** A module uses only the modules below it, only the
+  owner writes its tables, and each module's tables are in its own Postgres schema (`ModulesTests`); a file is in `Commands/`,
+  `Queries/`, `Handlers/` or `Models/` by what it holds, in the module's one namespace (`ModulesLayoutTests`). News for a module above
+  is a message: an event is the sender's, a command the receiver's.
+- **Every endpoint and handler is a step of a business process** (ADR 0034, the [`business-processes`](.claude/skills/business-processes/SKILL.md) skill), declared
+  in its module's `Models/<Module>EventModel.cs` in the same change, and every rule has a `[BobcatSpec]` example. `EventModelTests`
+  fails otherwise and rewrites `docs/event-model.md`; commit it.
 - **The schema never changes at API startup.** The `schema` resource runs `jasper db-apply` locally, a deploy step in GCP (standard 12);
-  `AutoCreate.None` everywhere. Schema changes are additive, so a traffic rollback stays safe.
+  `AutoCreate.None` everywhere. Schema changes are additive, so a traffic rollback stays safe; the one exception is
+  `MoveTablesToModuleSchemas`, a roll-forward point (ADR 0033).
 - **Business values that change without a deploy are stored data**, not constants or `appsettings` (a season's dates, contact details),
   changed on a settings page by an administrator. A value another system owns, a URL or a secret stays configuration.
 - **Packages:** central versions in `Directory.Packages.props`; lock files are committed for every project, the AppHost and E2E projects included (Aspire 17 no longer
@@ -226,7 +253,7 @@ with IAM authentication, behind the platform gateway; only `/assets/*` comes fro
   `refs/heads/main`, so it cannot be pinned to a SHA). `deploy.yml` applies sandbox; `infra.yml` runs plan/apply/destroy by hand and is the
   only way prod infrastructure is applied. Never apply from a laptop.
 - Previews (ADR 0027, [docs/pr-previews.md](docs/pr-previews.md)): the `preview` label on a same-repo PR deploys the API, `api/OidcMock` and the
-  seeder's data to the landing zone's `dev` project, one Postgres schema `pr<N>` per PR (`Persistence:Schema`), through `preview.yml`.
+  seeder's data to the landing zone's `dev` project, one Postgres schema `pr<N>` per PR (`Persistence:Schema`) with each module's under it (`pr<N>_notes`), through `preview.yml`.
   Never put real data in one.
 - Production runs pre-generated Wolverine code (`TypeLoadMode.Static`, ADR 0012); a handler that only works with runtime compilation fails
   the `codegen` job.
@@ -246,7 +273,7 @@ with IAM authentication, behind the platform gateway; only `/assets/*` comes fro
   generated folder `api/BccCode.Template.Api/Internal/Generated` is gitignored. .NET 11 container images are Ubuntu 26.04, so the base
   image is `resolute-chiseled-extra` (`ContainerFamily`); `noble-*` tags do not exist for 11.
 - Wolverine's outbox and dead-letter tables hold message bodies, so a message with personal data goes into the data inventory. Its relay
-  of the `user-name` header is off (`EnableRelayOfUserName`), because it would write display names.
+  of the `user-name` header is off (`EnableRelayOfUserName`, set explicitly: Wolverine 7 turns it on), because it would write display names.
 - Wolverine binds the request body for `Before` and `Validate` only when the endpoint method (`Post`) takes the request too. A `Post` that
   has no use for it keeps the parameter and suppresses IDE0060 with a reason (`ArchiveNoteEndpoint`).
 - `GenerateDocumentationFile` is on, so the `dotnet format` fix for CS1573 (a doc comment that documents some parameters but not all)
@@ -259,9 +286,15 @@ with IAM authentication, behind the platform gateway; only `/assets/*` comes fro
   follow it. The cross-origin check covers it, so the form carries no token.
 - Configuration keys are `Oidc:*` (not `OIDC`; BCC Signon), `Entra:TenantId`, `Entra:ClientId`, `Entra:ClientSecret` (`Entra:Authority` only in
   Development and Test, for the mock), `Auth:AdminRole`, `Auth:BootstrapAdmins` (one string of `<provider>:<id>` entries separated by `,` or `;`: Signon `personUid` or Entra `oid`; real people's ids, so it comes from the Secret Manager secret `<app>-bootstrap-admins`, never from a committed file), `Messaging:UsePubSub`, `Messaging:ProjectId`, `Messaging:Topic`, `BccPubSub:Enabled` and, only
-  when that is true, `BccPlatform:*`. `Persistence:Schema` puts the app in a schema of its own (previews).
+  when that is true, `BccPlatform:*`. `Persistence:Schema` is the base schema (`public`; `pr<N>` in a preview, which puts
+  each module's schema under it, `pr<N>_notes`): Wolverine's tables and the migration history are in it.
 - The persona person uids are written once, in `api/OidcMock/Personas.cs`; the seeder, the integration tests and the AppHost compile that
   file in as a link (the E2E tests get it through their AppHost reference). Seeding runs only in the environments `SeedingGate` allows (Development, Test, Sandbox, Preview).
+- A module's sets are extension properties (`db.Notes`, in `Models/NotesDb.cs`), which a query expression cannot use: a subquery is
+  `db.Set<RoleGrant>()`. Raw SQL at run time takes a table's schema from the model (`GetSchema()`, as `DeleteAllDataAsync` does),
+  because a preview's is `pr<N>_notes`; a migration's raw SQL must not name a module's schema.
+- Bobcat ties a test class to one business process (`[BobcatFeature]`), so the examples of a business process are a class of their own;
+  helpers the other tests share go in an abstract base (`NotesTest`).
 - `dotnet test` uses the Microsoft.Testing.Platform runner (`global.json`): pass `--project` or `--solution`, not a bare path.
 - A migration or a seeder change needs `node tools/db-snapshot/update.mjs`: a new database starts from the committed snapshot in `api/BccCode.Template.TestData/Snapshots/`, and `DatabaseSnapshotTests` fails when it is older than the newest migration. The seeder must stay deterministic (fixed ids and dates, no clock).
 
@@ -270,6 +303,10 @@ with IAM authentication, behind the platform gateway; only `/assets/*` comes fro
 - Erasure and retention: revoking the app role's delete right, the erasure procedure and its tests wait on the open questions in the
   [data inventory](docs/data-protection/data-inventory.md) (standard 18.6, 18.7).
 - Integration events to BCC PubSub: wired, off by default (`BccPubSub:Enabled`), and the template has no event of its own.
+- From the BCC system landscape, tried in the core systems and not brought here yet: permissions as data (one permission per endpoint,
+  given by roles that administrators edit, as in BCC Event Planner; bcc-core uses permission services per feature instead), history
+  from `BccCode.ChangeHistory` ([tech debt](docs/tech-debt/audit-history-not-in-the-template.md)), and BCC Privacy's server SDK.
+- The owner's approval of a business process's version, and business processes that span several core systems (ADR 0034).
 
 ## Skills and agents
 
@@ -279,6 +316,8 @@ Project skills are in `.claude/skills/` and agents in `.claude/agents/`.
 |---|---|
 | `bcc-standards` (skill) | Writing or changing code, config, CI, infra or docs, adding an endpoint, slice, migration, test or workflow, or checking whether something follows the BCC standards. |
 | `standards-reviewer` (agent) | Reviewing the current diff or a path against the standards. Read-only. Returns findings by severity with file:line and rule id. |
+| `modules` | Adding or moving an endpoint, handler, entity, message, test or page; adding an area or a module; a table's schema; where a file goes. The rules between modules (ADR 0033). |
+| `business-processes` | Adding, renaming or removing an endpoint or a handler (each is a step of a business process), a rule or its `[BobcatSpec]` example, `docs/event-model.md`, the `/processes` page (ADR 0034). |
 | `wolverine` | Writing or reviewing a handler, endpoint, message, middleware, error policy or messaging configuration. |
 | `aspire`, `aspire-orchestration`, `aspire-monitoring`, `dotnet-inspect` | Generated by `aspire agent init` (see Commands); do not edit by hand. AppHost and CLI, starting and stopping the app (`--isolated` runs), resource state, logs and traces, and looking up .NET package and API facts. |
 | `playwright-cli` | Driving a browser from the command line for checks, tests and captures. |

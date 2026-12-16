@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
+using BccCode.Template.Access;
 using BccCode.Template.Api.Auth;
 using BccCode.Template.IntegrationTests.Infrastructure;
 using BccCode.Template.Security;

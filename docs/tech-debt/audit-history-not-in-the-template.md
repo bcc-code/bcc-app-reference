@@ -16,7 +16,9 @@ a `Note` is a plain EF Core entity with `version` (concurrency token, 409) and `
 who changed a row, when, or what it held before.
 
 The A-team pilot (bcc-ateam ADR 0039) is the earlier design. The template carried a version of it; the commit before the removal has the
-code (`git log -- api/BccCode.Template/Changes/`).
+code (`git log -- api/BccCode.Template/Changes/`, the feature project before ADR 0033). bcc-ateam and BCC Event Planner now keep
+history with `BccCode.ChangeHistory` (Event Planner ADR 0008), which the BCC system landscape names as the one library for history:
+one business event per save, named after the permission, and each earlier version of a record in `history.<table>`.
 
 ## Standards this leaves open
 

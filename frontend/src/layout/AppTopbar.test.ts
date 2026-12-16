@@ -46,7 +46,7 @@ describe('AppTopbar', () => {
     expect(await linksFor([])).toEqual({ links: ['Notes'], signOut: true })
   })
 
-  it('shows an administrator the statistics too', async () => {
-    expect((await linksFor(['admin'])).links).toEqual(['Notes', 'Statistics'])
+  it('shows an administrator the statistics and the business processes too', async () => {
+    expect((await linksFor(['admin'])).links).toEqual(['Notes', 'Statistics', 'Business processes'])
   })
 })
