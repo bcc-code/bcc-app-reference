@@ -38,7 +38,7 @@ its slices. BCC Event Planner built its business processes on them first.
 | | |
 |---|---|
 | Positive | What the page and `docs/event-model.md` show is what runs, and a change to a business process shows as a diff in the pull request. The same words and pages as BCC Event Planner. |
-| Negative | Wolverine 7 and EF Core 11, which it needs, and Bobcat in the integration tests. Bobcat ties a test class to one business process, so the examples of a rule are in a class of their own. Every new endpoint needs a declaration and, for each rule, an example. |
+| Negative | Wolverine 7 and EF Core 11, which it needs, and Bobcat in the integration tests. `BusinessProcess`, the catalog and the checks come from the `BccCode.BusinessProcesses` and `.Testing` packages in bcc-platform-sdks, shared with BCC Event Planner (its ADR 0011): a change to them is made there. Bobcat ties a test class to one business process, so the examples of a rule are in a class of their own. Every new endpoint needs a declaration and, for each rule, an example. |
 | Not built | The owner's approval of a version, and a check in CI that refuses a change without it. Business processes that span several core systems or outside systems, and whether BCC Privacy's process (a purpose that keeps personal data) is the same as a business process: open questions in the landscape. |
 
 ## Alternatives considered

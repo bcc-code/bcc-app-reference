@@ -17,6 +17,7 @@
     <!-- The [BobcatSpec] tests are the examples of the business processes' rules (ADR 0034). -->
     <PackageReference Include="Bobcat.Xunit" />
     <PackageReference Include="Bobcat.Generators" PrivateAssets="all" />
+    <PackageReference Include="BccCode.BusinessProcesses.Testing" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

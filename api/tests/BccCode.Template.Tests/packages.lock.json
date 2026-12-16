@@ -1004,6 +1004,7 @@
       "bcccode.template.shared": {
         "type": "Project",
         "dependencies": {
+          "BccCode.BusinessProcesses": "[0.1.2, )",
           "EFCore.NamingConventions": "[11.0.0, )",
           "Microsoft.EntityFrameworkCore": "[11.0.1, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, )",
@@ -1034,6 +1035,15 @@
           "Npgsql.DependencyInjection": "10.0.3",
           "Npgsql.OpenTelemetry": "10.0.3",
           "OpenTelemetry.Extensions.Hosting": "1.18.0"
+        }
+      },
+      "BccCode.BusinessProcesses": {
+        "type": "CentralTransitive",
+        "requested": "[0.1.2, )",
+        "resolved": "0.1.2",
+        "contentHash": "UsEeQls95RBilYYlsLu0zsw7s7fbZ+GJQu2xnmiJA0bimSwQebs+INB7a0NTliweGeSb9iUlgcMHm0NRpvDauQ==",
+        "dependencies": {
+          "WolverineFx": "7.1.1"
         }
       },
       "BccCode.PubSub.Wolverine": {

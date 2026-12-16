@@ -28,11 +28,13 @@ processes as chapters of Wolverine's Event Model ([ADR 0034](docs/adrs/0034-busi
   in, stored roles, the administrators' pages) and `TemplateDomains`, the list of the domain projects. One file per endpoint, in
   `Commands/` or `Queries/` (`Notes/Commands/EditNote.cs` holds `EditNoteEndpoint`), a handler in `Handlers/`, the rest in `Models/`.
   `api/BccCode.Template.Shared/` is what every module may use: the `TemplateDb` context with its migrations (`Persistence/`), which
-  knows no module, `Security/`, `Messaging/` and `EventModeling/`. `api/BccCode.Template.TestData/` is the seeder (`SeedingGate`,
+  knows no module, `Security/` and `Messaging/`. `api/BccCode.Template.TestData/` is the seeder (`SeedingGate`,
   health = seeded, `Seeder:Once`).
 - The business processes are chapters of the Event Model Wolverine derives from the endpoints and handlers (ADR 0034; the
   [`business-processes`](.claude/skills/business-processes/SKILL.md) skill): each module declares its own in `Models/<Module>EventModel.cs`, every rule has
-  a `[BobcatSpec]` integration test as its example, and `EventModelTests` writes [docs/event-model.md](docs/event-model.md). The
+  a `[BobcatSpec]` integration test as its example, and `EventModelTests` writes [docs/event-model.md](docs/event-model.md).
+  `BusinessProcess`, the catalog the page is built with and the checks come from the `BccCode.BusinessProcesses` and
+  `.Testing` packages ([bcc-platform-sdks](https://github.com/bcc-code/bcc-platform-sdks/tree/main/libraries/BccCode.BusinessProcesses)). The
   `/processes` page shows them to administrators.
 - Tests mirror the modules and their areas: unit tests in `api/tests/BccCode.Template.Tests/` (no Docker), integration tests in
   `api/tests/BccCode.Template.IntegrationTests/` (Alba + Testcontainers Postgres), architecture tests in

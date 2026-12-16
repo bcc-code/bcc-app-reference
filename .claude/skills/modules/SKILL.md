@@ -45,7 +45,7 @@ module: it answers who has signed in and what is stored about their roles, and t
 What is not a module:
 
 - **`api/BccCode.Template.Shared/`**: code that every module may use and that is no module's, in a folder named after its concern
-  (`Persistence/`, `Security/`, `Messaging/`, `EventModeling/`), never after a module, or as one file in the root
+  (`Persistence/`, `Security/`, `Messaging/`), never after a module, or as one file in the root
   (`DomainError.cs`). It holds the one `TemplateDb` with the migrations (`Persistence/Migrations`) and the host's tables
   (`Persistence/HostTables.cs`). It names no module's type.
 - **The root of `BccCode.Template.Domain.Features/`**: `TemplateDomains`, which lists the domain projects once for Wolverine, the

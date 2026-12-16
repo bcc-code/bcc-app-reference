@@ -49,4 +49,12 @@
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">all</PrivateAssets>
     </PackageReference>
   </ItemGroup>
+  <!-- The OpenAPI document describes BusinessProcessItem and the other records of /api/admin/business-processes from the
+       package's doc comments. The generator reads a referenced project's comments by itself, a package's only when they are
+       given to it like this. -->
+  <Target Name="AddBusinessProcessesDocsForOpenApi" AfterTargets="ResolveReferences">
+    <ItemGroup>
+      <AdditionalFiles Include="@(ReferencePath->'%(RootDir)%(Directory)%(Filename).xml')" Condition="'%(ReferencePath.Filename)' == 'BccCode.BusinessProcesses'" KeepMetadata="Identity;HintPath" />
+    </ItemGroup>
+  </Target>
 </Project>

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- What every module may use and that is no module (ADR 0033): the one DbContext with its migrations, what the caller may
-       do, the message markers, the problem types and the business process record. It names no module's type. -->
+       do, the message markers and the problem types. It names no module's type. -->
   <Import Project="..\Domain.props" />
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
@@ -8,5 +8,7 @@
     <PackageReference Include="EFCore.NamingConventions" />
     <PackageReference Include="WolverineFx.Http" />
     <PackageReference Include="WolverineFx.EntityFrameworkCore" />
+    <!-- BusinessProcess and the catalog the /processes page is built with (ADR 0034). -->
+    <PackageReference Include="BccCode.BusinessProcesses" />
   </ItemGroup>
 </Project>

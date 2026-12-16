@@ -13,7 +13,7 @@ export type ArchiveNoteRequest = {
 
 /**
  * A business process: a chapter of the Event Model, the role in BCC that owns it, and the slices in it as its steps.
- * `id` is its name for an address (`edit-a-note`). `version` is the start of a hash of the rest but the
+ * `id` is its name for an address (`reschedule-an-event`). `version` is the start of a hash of the rest but the
  * code's paths: it changes exactly when what the business process says changes, and not when a file moves, so an approval can name the version it approved. The steps
  * come in the order of the links between them, which the Event Model has from the code.
  */
@@ -71,7 +71,7 @@ export type EditNoteResponse = {
 }
 
 /**
- * An example: a specification by its scenario's name, with its steps as the test writes them (`Given a note…`).
+ * An example: a specification by its scenario's name, with its steps as the test writes them (`Given an event…`).
  */
 export type ExampleItem = {
   name: string
@@ -166,7 +166,7 @@ export type RuleItem = {
 /**
  * A step: its slice's name, the module whose code takes it (its domain in the Event Model), what starts it, the role that takes
  * it (null for the system), the screen it is taken from, the code that
- * does it by its module (`Notes/EditNote`), the messages it publishes, its rules with the
+ * does it by its module (`Events/RescheduleEvent`), the messages it publishes, its rules with the
  * examples of each, and the examples that claim no rule.
  */
 export type StepItem = {

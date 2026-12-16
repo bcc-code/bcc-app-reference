@@ -11,6 +11,13 @@ How a business process is declared, and what every new endpoint or handler needs
 [AGENTS.md](../../../AGENTS.md); where a file goes is in the `modules` skill. Decided in
 [ADR 0034](../../../docs/adrs/0034-business-processes-as-chapters-of-the-event-model.md), as in BCC Event Planner.
 
+Two packages from [bcc-platform-sdks](https://github.com/bcc-code/bcc-platform-sdks/tree/main/libraries/BccCode.BusinessProcesses) hold what is not this app's, so every BCC app declares its business processes
+the same way: `BccCode.BusinessProcesses` has `BusinessProcess` and `BusinessProcessCatalog`, which builds what the page shows, and
+`BccCode.BusinessProcesses.Testing` has `BusinessProcessChecks`, the rules below and the files they write. A change to them is made
+there and comes here as a new version in `Directory.Packages.props`. The app has the rest: the host registers the domain projects
+once (`AddBusinessProcesses`), Access has the page's endpoint (one call to the catalog) and the examples file, `EventModelTests`
+runs the checks, and each module has its own business processes.
+
 Read a reference only when the task needs it:
 
 - [references/adding-a-business-process.md](references/adding-a-business-process.md): a business process with steps of its own,

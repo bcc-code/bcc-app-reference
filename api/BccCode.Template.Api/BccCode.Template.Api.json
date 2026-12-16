@@ -466,7 +466,7 @@
             }
           }
         },
-        "description": "A business process: a chapter of the Event Model, the role in BCC that owns it, and the slices in it as its steps.\n`id` is its name for an address (`edit-a-note`). `version` is the start of a hash of the rest but the\ncode's paths: it changes exactly when what the business process says changes, and not when a file moves, so an approval can name the version it approved. The steps\ncome in the order of the links between them, which the Event Model has from the code."
+        "description": "A business process: a chapter of the Event Model, the role in BCC that owns it, and the slices in it as its steps.\n`id` is its name for an address (`reschedule-an-event`). `version` is the start of a hash of the rest but the\ncode's paths: it changes exactly when what the business process says changes, and not when a file moves, so an approval can name the version it approved. The steps\ncome in the order of the links between them, which the Event Model has from the code."
       },
       "CreateNoteRequest": {
         "required": [
@@ -595,7 +595,7 @@
             }
           }
         },
-        "description": "An example: a specification by its scenario's name, with its steps as the test writes them (`Given a note…`)."
+        "description": "An example: a specification by its scenario's name, with its steps as the test writes them (`Given an event…`)."
       },
       "GetMeResponse": {
         "required": [
@@ -915,7 +915,7 @@
             }
           }
         },
-        "description": "A step: its slice's name, the module whose code takes it (its domain in the Event Model), what starts it, the role that takes\nit (null for the system), the screen it is taken from, the code that\ndoes it by its module (`Notes/EditNote`), the messages it publishes, its rules with the\nexamples of each, and the examples that claim no rule."
+        "description": "A step: its slice's name, the module whose code takes it (its domain in the Event Model), what starts it, the role that takes\nit (null for the system), the screen it is taken from, the code that\ndoes it by its module (`Events/RescheduleEvent`), the messages it publishes, its rules with the\nexamples of each, and the examples that claim no rule."
       }
     }
   },

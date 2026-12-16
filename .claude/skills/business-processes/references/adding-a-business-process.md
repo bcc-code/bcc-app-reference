@@ -25,8 +25,8 @@ Part of the `business-processes` skill ([SKILL.md](../SKILL.md)). Drafted with A
    }
    ```
 
-   - Nothing is registered by hand: the host finds every `EventModelDefinition` in the domain projects, and
-     `TemplateDomains.BusinessProcesses` finds every `BusinessProcess` field on them.
+   - Nothing is registered by hand: `AddBusinessProcesses(TemplateDomains.Assemblies)` in the host finds every
+     `EventModelDefinition` in the domain projects and every `BusinessProcess` field on them.
    - Each step is one chain: open it, then `.InChapter(X.Name)` as its first call. Never call `builder.InChapter(...)` on its own:
      it puts every later step that names no chapter in that business process, and no test notices.
    - Declare only what Wolverine cannot derive from the code; where it derives something, the derived claim wins. It sees a

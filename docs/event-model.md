@@ -1,6 +1,6 @@
 # Event Model
 
-The business processes: the chapters of the Event Model, with the role in BCC that owns each and its version (a hash of what it says), as `jasper describe-event-model --specs` reports them. Written by `EventModelTests` from what Wolverine derives from the endpoints and handlers, what each module's `Models/<Module>EventModel.cs` declares (the business processes it owns, and its slices), and the specifications in the integration tests (`[BobcatSpec]`); do not edit it by hand. When any of them changes, the integration tests rewrite it and fail until it is committed.
+The business processes: the chapters of the Event Model, with the role in BCC that owns each and its version (a hash of what it says), as `jasper describe-event-model --specs` reports them. Written by the integration tests (`BusinessProcessChecks`) from what Wolverine derives from the endpoints and handlers, what the Event Model definitions declare (the business processes each owns, and its slices), and the specifications in the integration tests (`[BobcatSpec]`); do not edit it by hand. When any of them changes, the integration tests rewrite it and fail until it is committed.
 
 | Business process | Owner | Version |
 |---|---|---|
@@ -29,7 +29,7 @@ Access
       fields of RoleGrant: PersonId: Guid, Role: String, GrantedAt: DateTimeOffset, GrantedBy: Guid?, RevokedAt: DateTimeOffset?, RevokedBy: Guid?, Version: Int32, IsActive: Boolean
   See the business processes
     GET /api/admin/business-processes  [Query]  <- Human via Http "The administrator opens the business processes"  (derived)
-      description: The business processes as the Event Model has them, with their examples (ADR 0034). Under /api/admin, so the admin policy applies by convention. The app builds the model from its own code on the first request and keeps it: the code does not change while it runs. The examples are the specifications in the integration tests, which the app does not load, so EventModelTests writes them to business-process-examples.json and fails until it is committed; the build embeds the file, and they are joined onto the model as jasper describe-event-model --specs joins them.
+      description: The business processes, with their steps, rules and examples, as BusinessProcessCatalog builds them from the app's code and business-process-examples.json, which EventModelTests writes (ADR 0034). Under /api/admin, so the admin policy applies by convention.
       actor: Administrator
       reads: ListBusinessProcessesResponse
       handled by: ListBusinessProcessesEndpoint.ListBusinessProcesses

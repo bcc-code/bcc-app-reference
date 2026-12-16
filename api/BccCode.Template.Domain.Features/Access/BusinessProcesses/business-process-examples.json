@@ -1,7 +1,7 @@
 // The examples of each business process: the [BobcatSpec] integration tests, with the slice each specifies, the rule it
-// claims and its Given/When/Then comments. Written by EventModelTests, which fails until it is committed; do not edit it
-// by hand. The app builds the rest of each business process from its own code on the first request
-// (ListBusinessProcessesEndpoint) and joins these on, as the tests are not part of the app.
+// claims and its Given/When/Then comments. Written by the integration tests (BusinessProcessChecks), which fail until it
+// is committed; do not edit it by hand. The app builds the rest of each business process from its own code on the first
+// request (BusinessProcessCatalog) and joins these on, as the tests are not part of the app.
 {
   "Edit a note": [
     {

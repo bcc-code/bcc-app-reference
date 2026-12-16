@@ -2,6 +2,15 @@
   "version": 2,
   "dependencies": {
     "net11.0": {
+      "BccCode.BusinessProcesses": {
+        "type": "Direct",
+        "requested": "[0.1.2, )",
+        "resolved": "0.1.2",
+        "contentHash": "UsEeQls95RBilYYlsLu0zsw7s7fbZ+GJQu2xnmiJA0bimSwQebs+INB7a0NTliweGeSb9iUlgcMHm0NRpvDauQ==",
+        "dependencies": {
+          "WolverineFx": "7.1.1"
+        }
+      },
       "EFCore.NamingConventions": {
         "type": "Direct",
         "requested": "[11.0.0, )",
